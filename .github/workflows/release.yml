@@ -10,6 +10,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Check tag matches TOC version
@@ -26,3 +28,22 @@ jobs:
           gh release create "$GITHUB_REF_NAME" "MultiCraftCooldowns-${GITHUB_REF_NAME}.zip" \
             --title "MultiCraft Cooldowns $GITHUB_REF_NAME" --generate-notes \
             --notes "**Download: MultiCraftCooldowns-${GITHUB_REF_NAME}.zip** (under Assets). Extract the MultiCraftCooldowns folder into Interface/AddOns."
+      - name: Upload to CurseForge
+        if: env.CF_API_KEY != ''
+        continue-on-error: true
+        env:
+          CF_PROJECT_ID: "1918212"
+          # Game version name exactly as CurseForge lists it for WoW Forever
+          GAME_VERSION: "1.60.2"
+        run: |
+          set -euo pipefail
+          api="https://wow.curseforge.com/api"
+          gv=$(curl -sf -H "X-Api-Token: $CF_API_KEY" "$api/game/versions" \
+            | jq -r --arg v "$GAME_VERSION" '[.[] | select(.name == $v)][0].id // empty')
+          [ -n "$gv" ] || { echo "Game version $GAME_VERSION not found on CurseForge"; exit 1; }
+          meta=$(jq -nc --argjson gv "$gv" --arg log "See https://github.com/${GITHUB_REPOSITORY}/releases/tag/${GITHUB_REF_NAME}" \
+            '{changelog: $log, changelogType: "markdown", displayName: "MultiCraft Cooldowns \(env.GITHUB_REF_NAME)", gameVersions: [$gv], releaseType: "release"}')
+          curl -sf -H "X-Api-Token: $CF_API_KEY" \
+            -F "metadata=$meta" \
+            -F "file=@MultiCraftCooldowns-${GITHUB_REF_NAME}.zip" \
+            "$api/projects/$CF_PROJECT_ID/upload-file"
