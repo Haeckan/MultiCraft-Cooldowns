@@ -105,14 +105,14 @@ local function newClient(name, guild)
 	local ns = {}
 	c.ns = ns
 	function c.load(saved)
-		env.CraftWatchDB = saved
+		env.MultiCraftCooldownsDB = saved
 		for _, file in ipairs({ "Locale", "Data", "Profit", "Core", "UI", "Options", "Sync" }) do
 			local chunk = assert(loadfile(DIR .. file .. ".lua"))
 			setfenv(chunk, env)
-			chunk("CraftWatch", ns)
+			chunk("MultiCraftCooldowns", ns)
 		end
 		c.online = true
-		c.fire("ADDON_LOADED", "CraftWatch")
+		c.fire("ADDON_LOADED", "MultiCraftCooldowns")
 		c.fire("PLAYER_LOGIN")
 		c.fire("PLAYER_ENTERING_WORLD", true, false)
 	end
@@ -120,8 +120,8 @@ local function newClient(name, guild)
 	return c
 end
 
-local function cds(c, who) local ch = c.env.CraftWatchDB.chars[who .. "-PvE"] return ch and ch.cds end
-local function alert(c) local f = c.frames.CraftWatchAlert return f and f.shown end
+local function cds(c, who) local ch = c.env.MultiCraftCooldownsDB.chars[who .. "-PvE"] return ch and ch.cds end
+local function alert(c) local f = c.frames.MultiCraftCooldownsAlert return f and f.shown end
 
 local a, b = newClient("Alpha", true), newClient("Beta", true)
 a.known = { [17187] = true, [1317279] = true, [11479] = true }
@@ -133,12 +133,12 @@ advance(40)
 check(cds(a, "Alpha Alphason").transmute and cds(a, "Alpha Alphason").transmute.spells[1317279], "shared transmute merged into one entry")
 check(cds(a, "Alpha Alphason").s11479 ~= nil, "iron to gold separate")
 check(cds(b, "Beta Betason").s18560 and cds(b, "Beta Betason").salt, "mooncloth and salt shaker detected")
-check(a.frames.CraftWatchFrame and a.frames.CraftWatchFrame.shown, "login window shown")
+check(a.frames.MultiCraftCooldownsFrame and a.frames.MultiCraftCooldownsFrame.shown, "login window shown")
 
-a.env.SlashCmdList.CRAFTWATCH("link Beta Betason")
+a.env.SlashCmdList.MULTICRAFT("link Beta Betason")
 advance(2)
 check(#b.popups == 1, "link request popup on partner")
-b.env.StaticPopupDialogs.CRAFTWATCH_PAIR.OnAccept(nil, b.popups[1].data)
+b.env.StaticPopupDialogs.MULTICRAFT_PAIR.OnAccept(nil, b.popups[1].data)
 advance(20)
 check(cds(a, "Beta Betason") and cds(a, "Beta Betason").salt and cds(a, "Beta Betason").s18560, "A received B data")
 check(cds(b, "Alpha Alphason") and cds(b, "Alpha Alphason").transmute and cds(b, "Alpha Alphason").transmute.spells[17187], "B received A data")
@@ -174,8 +174,8 @@ b.fire("TRADE_SKILL_SHOW") advance(2)
 check(cds(b, "Beta Betason").s18560.readyAt == 0 and cds(b, "Beta Betason").s99999, "window scan resets and auto-detects")
 
 -- spoofed data without the secret is rejected
-local id = b.env.CraftWatchDB.accountID
-a.fire("CHAT_MSG_ADDON", "CraftWatch1", "D|" .. id .. "|bad|1|1|1|Evil-PvE\002Evil\002PvE\002\002\002999999999", "WHISPER", "Evil-PvE")
+local id = b.env.MultiCraftCooldownsDB.accountID
+a.fire("CHAT_MSG_ADDON", "MultiCraft1", "D|" .. id .. "|bad|1|1|1|Evil-PvE\002Evil\002PvE\002\002\002999999999", "WHISPER", "Evil-PvE")
 check(cds(a, "Evil") == nil, "unauthenticated data rejected")
 
 -- removal propagates
@@ -186,37 +186,37 @@ check(cds(a, "Beta Betason").s99999 == nil, "removal propagates")
 b.online = false
 local b2 = newClient("Gamma", true)
 b2.known = { [11480] = true }
-b2.load(b.env.CraftWatchDB)
+b2.load(b.env.MultiCraftCooldownsDB)
 advance(60)
 check(cds(a, "Gamma Gammason") and cds(a, "Gamma Gammason").s11480, "new partner char found and synced")
 check(cds(b2, "Alpha Alphason") ~= nil, "new partner char has A data")
 
-a.env.SlashCmdList.CRAFTWATCH("") a.env.SlashCmdList.CRAFTWATCH("")
-a.env.SlashCmdList.CRAFTWATCH("options")
+a.env.SlashCmdList.MULTICRAFT("") a.env.SlashCmdList.MULTICRAFT("")
+a.env.SlashCmdList.MULTICRAFT("options")
 check(a.optionsOpened, "options open")
-a.env.SlashCmdList.CRAFTWATCH("add 12345") a.env.SlashCmdList.CRAFTWATCH("test") a.env.SlashCmdList.CRAFTWATCH("debug")
-a.env.SlashCmdList.CRAFTWATCH("scan")
+a.env.SlashCmdList.MULTICRAFT("add 12345") a.env.SlashCmdList.MULTICRAFT("test") a.env.SlashCmdList.MULTICRAFT("debug")
+a.env.SlashCmdList.MULTICRAFT("scan")
 advance(5)
-a.frames.CraftWatchAlert:Hide()
-a.env.CraftWatchDB.chars["Alpha Alphason-PvE"].cds.s11479.readyAt = math.floor(clock) + 10
+a.frames.MultiCraftCooldownsAlert:Hide()
+a.env.MultiCraftCooldownsDB.chars["Alpha Alphason-PvE"].cds.s11479.readyAt = math.floor(clock) + 10
 advance(30)
 check(not alert(a), "one hour cooldown does not alert by default")
 check(cds(a, "Alpha Alphason").s12345 ~= nil, "manual add")
 a.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "g", 1225469) advance(5)
 check(cds(a, "Alpha Alphason").s1225469 and cds(a, "Alpha Alphason").s1225469.readyAt > clock + 22 * 3600, "dedicated study tracked on cast")
-a.known[1225469] = true a.ns.Remove("Alpha Alphason-PvE", "s1225469") a.env.SlashCmdList.CRAFTWATCH("reset")
+a.known[1225469] = true a.ns.Remove("Alpha Alphason-PvE", "s1225469") a.env.SlashCmdList.MULTICRAFT("reset")
 check(cds(a, "Alpha Alphason").s1225469 ~= nil, "dedicated study detected when known")
 -- link by target, wrong first-name-only input, click actions
 local x, y = newClient("Delta", false), newClient("Echo", false)
 x.known = { [1225469] = true } y.known = { [18560] = true }
 x.load() y.load() advance(30)
-x.env.SlashCmdList.CRAFTWATCH("link Echo") advance(3)
+x.env.SlashCmdList.MULTICRAFT("link Echo") advance(3)
 check(#y.popups == 0, "first name only is refused with a hint")
-x.target = y x.env.SlashCmdList.CRAFTWATCH("link") advance(3)
+x.target = y x.env.SlashCmdList.MULTICRAFT("link") advance(3)
 check(#y.popups == 1, "link via target works without guild")
-y.env.StaticPopupDialogs.CRAFTWATCH_PAIR.OnAccept(nil, y.popups[1].data) advance(20)
+y.env.StaticPopupDialogs.MULTICRAFT_PAIR.OnAccept(nil, y.popups[1].data) advance(20)
 check(cds(x, "Echo Echoson") and cds(y, "Delta Deltason"), "data in both directions without guild")
-x.env.SlashCmdList.CRAFTWATCH("status")
+x.env.SlashCmdList.MULTICRAFT("status")
 local function entryOf(c, charKey, key) for _, e in ipairs(c.ns.List()) do if e.charKey == charKey and e.key == key then return e end end end
 local own = entryOf(y, "Echo Echoson-PvE", "s18560")
 y.env.GetProfessions = function() return 1 end
@@ -242,21 +242,21 @@ y.env.C_TradeSkillUI.CraftRecipe = function(id, n) crafted = id end
 local d1, _, _, direct = y.ns.ClickAction(own)
 check(d1 == nil and direct == 18560, "right profession open: direct craft, no selection needed")
 y.env.ADDON_ACTION_BLOCKED = nil
-y.ns.events.ADDON_ACTION_BLOCKED("CraftWatch", "CraftRecipe")
+y.ns.events.ADDON_ACTION_BLOCKED("MultiCraftCooldowns", "CraftRecipe")
 local d2 = y.ns.ClickAction(own)
 check(d2 and d2.type1 == "click", "blocked: falls back to Create button")
 check(x.ns.ClickAction(entryOf(x, "Echo Echoson-PvE", "s18560")) == nil, "other character cannot be crafted")
 local study = x.ns.ClickAction(entryOf(x, "Delta Deltason-PvE", "s1225469"))
 check(study and study.type1 == "spell", "dedicated study casts directly")
-x.env.SlashCmdList.CRAFTWATCH("")
-local f = x.frames.CraftWatchFrame
+x.env.SlashCmdList.MULTICRAFT("")
+local f = x.frames.MultiCraftCooldownsFrame
 local row = nil
 f.shown = true x.ns.Refresh()
 local hovered = 0
 for _, r in ipairs(f.rows) do
 	if r.shown and r.entry then
 		r.scripts.OnEnter(r)
-		local o = x.frames.CraftWatchCraftButton
+		local o = x.frames.MultiCraftCooldownsCraftButton
 		o.scripts.PreClick(o, "LeftButton")
 		o.scripts.PostClick(o, "LeftButton")
 		o.scripts.OnLeave(o)
@@ -267,13 +267,13 @@ check(hovered >= 2, "hover and click on rows run without errors")
 local lines = {}
 for _, f in pairs(a.frames) do end
 a.ns.RefreshOptions()
-check(a.ns.OnlinePartner(next(a.env.CraftWatchDB.partners)) ~= nil, "partner online state available for options")
+check(a.ns.OnlinePartner(next(a.env.MultiCraftCooldownsDB.partners)) ~= nil, "partner online state available for options")
 -- profit with a stubbed Auctionator
 local prices = { [14342] = 614700, [14256] = 10000, [12360] = 351500, [12359] = 60000, [12363] = 63000,
 	[251290] = 379800, [251291] = 70000, [248819] = 65000, [15409] = 428500, [8150] = 276 }
 a.env.Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(_, id) return prices[id] end } } }
 local function near(x, y) return math.abs(x - y) < 1 end
-local moon = a.ns.RecipeProfit(a.env.CraftWatchDB and a.ns.SPELLS[18560].recipe)
+local moon = a.ns.RecipeProfit(a.env.MultiCraftCooldownsDB and a.ns.SPELLS[18560].recipe)
 check(near(moon, math.floor(614700 * 0.95) - 20000), "mooncloth profit after cut and reagents")
 local best = a.ns.EntryProfit({ spells = { [17187] = true, [1317279] = true } })
 check(best and best.id == 1317279 or best.id == 17187, "best transmute chosen")
@@ -290,17 +290,17 @@ a.env.Auctionator = nil
 check(a.ns.EntryProfit({ spells = { [18560] = true } }) == nil and not a.ns.HasAuctionator(), "no Auctionator handled")
 a.env.Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(_, id) return prices[id] end } } }
 prices[14256] = 10000 advance(25)
-a.env.SlashCmdList.CRAFTWATCH("price")
-a.env.SlashCmdList.CRAFTWATCH("") a.env.SlashCmdList.CRAFTWATCH("")
-a.frames.CraftWatchFrame.shown = true a.ns.Refresh()
+a.env.SlashCmdList.MULTICRAFT("price")
+a.env.SlashCmdList.MULTICRAFT("") a.env.SlashCmdList.MULTICRAFT("")
+a.frames.MultiCraftCooldownsFrame.shown = true a.ns.Refresh()
 check(a.ns.ReadyValue() ~= nil, "ready value for header")
 -- right click closes the window
-local fm = x.frames.CraftWatchFrame
+local fm = x.frames.MultiCraftCooldownsFrame
 fm:Show() x.ns.Refresh()
 local rr
 for _, r in ipairs(fm.rows) do if r.shown and r.entry then rr = r break end end
 rr.scripts.OnEnter(rr)
-local ov = x.frames.CraftWatchCraftButton
+local ov = x.frames.MultiCraftCooldownsCraftButton
 ov.scripts.PostClick(ov, "RightButton")
 check(not fm.shown, "right click on an entry closes the window")
 fm:Show() fm.scripts.OnMouseUp(fm, "RightButton")

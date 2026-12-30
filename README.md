@@ -2,7 +2,7 @@
 
 Tracks the crafting cooldowns of all your characters on both WoW accounts, tells you when one is ready and lets you craft it with a click. Built for **WoW Forever** (interface 16001).
 
-> Status: tested in game on WoW Forever live servers by the author, plus a simulated client (`tests/run.lua`). Please report problems as issues, ideally with the output of `/cw status` and any Lua error text.
+> Status: tested in game on WoW Forever live servers by the author, plus a simulated client (`tests/run.lua`). Please report problems as issues, ideally with the output of `/mcc status` and any Lua error text.
 
 ## Features
 
@@ -28,25 +28,25 @@ Copy the `MultiCraftCooldowns` folder to `<WoW>/_classic_beta_/Interface/AddOns/
 ## Setup (once per account)
 
 1. Install MultiCraft Cooldowns on both accounts and open your profession window once on each crafter.
-2. Log in to both accounts, target the other character and type `/cw link` (or `/cw link First Surname`).
+2. Log in to both accounts, target the other character and type `/mcc link` (or `/mcc link First Surname`).
 3. Accept the request on the other account. From then on both lists sync automatically.
 
 ## Commands
 
-- `/cw` - open / close the window
-- `/cw options` - open the options
-- `/cw link [First Surname]` - link the other account, without a name it uses your target
-- `/cw sync` - sync now
-- `/cw status` - sync diagnostics
-- `/cw add <spellID>` - track another cooldown spell
-- `/cw remove <spellID>` - stop tracking it
-- `/cw scan` - re-check this character
-- `/cw test` - show a sample alert
+- `/mcc` - open / close the window
+- `/mcc options` - open the options
+- `/mcc link [First Surname]` - link the other account, without a name it uses your target
+- `/mcc sync` - sync now
+- `/mcc status` - sync diagnostics
+- `/mcc add <spellID>` - track another cooldown spell
+- `/mcc remove <spellID>` - stop tracking it
+- `/mcc scan` - re-check this character
+- `/mcc test` - show a sample alert
 
 Minimap button: left-click window, right-click options. Shift + right-click on an entry stops tracking it.
 
-- `/cw price` - profit list from Auctionator prices
-- `/cw craftdebug` - diagnostics for click crafting
+- `/mcc price` - profit list from Auctionator prices
+- `/mcc craftdebug` - diagnostics for click crafting
 
 ## Chat output levels
 
@@ -65,7 +65,7 @@ Cooldowns are read from the game for the character you are logged in with and sa
 - Finding the other account again after a relog works best if both are in the same guild
 - Blizzard does not allow addons to craft directly: a click passes to the Create button of the profession window, so a recipe may need one extra click to open the profession
 - Alerts, crafting and options are disabled during combat
-- Missing cooldown: cast it once or add its spell ID with `/cw add`
+- Missing cooldown: cast it once or add its spell ID with `/mcc add`
 
 ## Tests
 
@@ -89,4 +89,4 @@ Inspired by Cooldown Crafter and Forever Crafting Cooldowns. The two-account lin
 
 ## Upgrading from CraftWatch
 
-The folder was renamed to `MultiCraftCooldowns`. Delete the old `CraftWatch` folder. To keep your data and the account link, rename `WTF/Account/<ACCOUNT>/SavedVariables/CraftWatch.lua` to `MultiCraftCooldowns.lua` before starting the game.
+The addon was renamed: folder `MultiCraftCooldowns`, slash commands `/mcc` and `/multicraft` (the old `/cw` is gone). Delete the old `CraftWatch` folder. To keep your data and the account link, rename `WTF/Account/<ACCOUNT>/SavedVariables/CraftWatch.lua` to `MultiCraftCooldowns.lua` before starting the game. The data is migrated automatically. Update both accounts, because the sync protocol name changed too.

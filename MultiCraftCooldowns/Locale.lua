@@ -10,7 +10,7 @@ local en = {
 	noItem = "The Salt Shaker is not in your bags.", noRecipe = "Open your profession window once, then click again.",
 	opened = "Profession opened - click again to craft.", selectRecipe = "Selecting %s - click again to craft.",
 	cannotCraft = "Cannot craft now (missing reagents or required location?).",
-	relink = "Account link must be set up again (fix for Forever names): /cw link <First Surname>",
+	relink = "Account link must be set up again (fix for Forever names): /mcc link <First Surname>",
 	pairTarget = "Link target", noTarget = "Enter 'First Surname' or target the other character.",
 	needSurname = "Please enter first name AND surname.",
 	noAnswer = "No answer from %s. Check: full name, same faction, addon active there.",
@@ -36,7 +36,7 @@ local en = {
 	pairSent = "Link request sent to %s.", pairAsk = "MultiCraft Cooldowns: %s wants to sync crafting cooldowns with this account. Accept?",
 	paired = "Linked with %s.", synced = "Synced with %s.", noneOnline = "Linked account: nobody online.",
 	online = "Linked account online: %s", gotChar = "Updated data for %s.", accept = "Accept", decline = "Decline",
-	help = "/cw | options | scan | add <spellID> | remove <spellID> | reset | link <First Surname> | status | price | sync | test | debug",
+	help = "/mcc | options | scan | add <spellID> | remove <spellID> | reset | link <First Surname> | status | price | sync | test | debug",
 }
 
 local de = {
@@ -49,7 +49,7 @@ local de = {
 	noItem = "Der Salzstreuer ist nicht in deinen Taschen.", noRecipe = "Öffne einmal dein Berufsfenster und klicke dann erneut.",
 	opened = "Beruf geöffnet - zum Herstellen erneut klicken.", selectRecipe = "Wähle %s aus - zum Herstellen erneut klicken.",
 	cannotCraft = "Herstellen gerade nicht möglich (Material oder benötigter Ort fehlt?).",
-	relink = "Account-Verbindung bitte neu einrichten (Fix für Forever-Namen): /cw link <Vorname Nachname>",
+	relink = "Account-Verbindung bitte neu einrichten (Fix für Forever-Namen): /mcc link <Vorname Nachname>",
 	pairTarget = "Ziel verbinden", noTarget = "Gib 'Vorname Nachname' ein oder nimm den anderen Charakter ins Ziel.",
 	needSurname = "Bitte Vor- UND Nachnamen angeben.",
 	noAnswer = "Keine Antwort von %s. Prüfe: ganzer Name, gleiche Fraktion, Addon dort aktiv.",
@@ -75,11 +75,11 @@ local de = {
 	pairSent = "Verbindungsanfrage an %s gesendet.", pairAsk = "MultiCraft Cooldowns: %s möchte Crafting-Cooldowns mit diesem Account abgleichen. Annehmen?",
 	paired = "Verbunden mit %s.", synced = "Abgeglichen mit %s.", noneOnline = "Verbundener Account: niemand online.",
 	online = "Verbundener Account online: %s", gotChar = "Daten von %s aktualisiert.", accept = "Annehmen", decline = "Ablehnen",
-	help = "/cw | options | scan | add <ZauberID> | remove <ZauberID> | reset | link <Vorname Nachname> | status | price | sync | test | debug",
+	help = "/mcc | options | scan | add <ZauberID> | remove <ZauberID> | reset | link <Vorname Nachname> | status | price | sync | test | debug",
 }
 
 ns.L = setmetatable({}, { __index = function(_, k)
-	local lang = CraftWatchDB and CraftWatchDB.opt and CraftWatchDB.opt.lang or "auto"
+	local lang = MultiCraftCooldownsDB and MultiCraftCooldownsDB.opt and MultiCraftCooldownsDB.opt.lang or "auto"
 	if lang == "auto" then lang = GetLocale() == "deDE" and "de" or "en" end
 	return (lang == "de" and de[k]) or en[k] or k
 end })

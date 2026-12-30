@@ -21,12 +21,12 @@ local function check(parent, y, key, label, onChange)
 	local fs = cb:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	fs:SetPoint("LEFT", cb, "RIGHT", 4, 0)
 	cb:SetScript("OnClick", function(self)
-		CraftWatchDB.opt[key] = self:GetChecked() and true or false
+		MultiCraftCooldownsDB.opt[key] = self:GetChecked() and true or false
 		if onChange then onChange() end
 	end)
 	refreshers[#refreshers + 1] = function()
 		fs:SetText(L[label])
-		cb:SetChecked(CraftWatchDB.opt[key])
+		cb:SetChecked(MultiCraftCooldownsDB.opt[key])
 	end
 end
 
@@ -40,7 +40,7 @@ end
 -- Button that cycles through a list of values.
 local function cycle(parent, y, key, values, label)
 	local b = button(parent, 320, function()
-		local opt = CraftWatchDB.opt
+		local opt = MultiCraftCooldownsDB.opt
 		local index = 1
 		for i, v in ipairs(values) do
 			if v == opt[key] then index = i % #values + 1 end
@@ -49,7 +49,7 @@ local function cycle(parent, y, key, values, label)
 		refresh()
 	end)
 	b:SetPoint("TOPLEFT", 18, y)
-	refreshers[#refreshers + 1] = function() b:SetText(label(CraftWatchDB.opt[key])) end
+	refreshers[#refreshers + 1] = function() b:SetText(label(MultiCraftCooldownsDB.opt[key])) end
 end
 
 local function buildGeneral()
@@ -116,7 +116,7 @@ local function buildSync()
 		pb:SetText(L.pair)
 		sb:SetText(L.syncNow)
 		local ids = {}
-		for id in pairs(CraftWatchDB.partners) do ids[#ids + 1] = id end
+		for id in pairs(MultiCraftCooldownsDB.partners) do ids[#ids + 1] = id end
 		table.sort(ids)
 		none:SetText(#ids == 0 and L.noPartner or "")
 		local y = -206
@@ -127,13 +127,13 @@ local function buildSync()
 				row.text:SetJustifyH("LEFT")
 				row.text:SetWidth(430)
 				row.button = button(p, 90, function(self)
-					CraftWatchDB.partners[self.id] = nil
+					MultiCraftCooldownsDB.partners[self.id] = nil
 					if ns.Forget then ns.Forget(self.id) end
 					refresh()
 				end)
 				rows[i] = row
 			end
-			local partner = CraftWatchDB.partners[id]
+			local partner = MultiCraftCooldownsDB.partners[id]
 			local last = partner.lastSync and L.ago:format(ns.FormatTime(math.max(ns.now() - partner.lastSync, 60))) or L.neverSync
 			local current = ns.OnlinePartner and ns.OnlinePartner(id)
 			local lines = {
@@ -142,7 +142,7 @@ local function buildSync()
 				L.lastSync:format(last),
 			}
 			local chars = {}
-			for _, c in pairs(CraftWatchDB.chars) do
+			for _, c in pairs(MultiCraftCooldownsDB.chars) do
 				if c.owner == id then chars[#chars + 1] = c end
 			end
 			table.sort(chars, function(a, b) return a.name < b.name end)

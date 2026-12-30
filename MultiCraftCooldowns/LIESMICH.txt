@@ -1,4 +1,4 @@
-MultiCraft Cooldowns 1.3.2 (WoW Forever 1.60.1)
+MultiCraft Cooldowns 1.4.0 (WoW Forever 1.60.1)
 
 INSTALLATION
 Ordner "MultiCraftCooldowns" nach <WoW>\_classic_beta_\Interface\AddOns\ kopieren
@@ -7,23 +7,23 @@ Auf beiden Accounts aktivieren.
 
 ERSTE SCHRITTE
 1. Auf jedem Handwerker einloggen und einmal das Berufsfenster oeffnen.
-2. Account-Abgleich: beide Accounts online, dann auf einem: /cw link <Vorname Nachname>  (oder den Char ins Ziel nehmen: /cw link)
+2. Account-Abgleich: beide Accounts online, dann auf einem: /mcc link <Vorname Nachname>  (oder den Char ins Ziel nehmen: /mcc link)
    und auf dem anderen "Annehmen" klicken. Einmalig.
 
 BEFEHLE
-/cw                 Übersicht
-/cw options         Optionen
-/cw scan            Charakter neu prüfen (Berufsfenster offen = genauester Stand)
-/cw add <ID>        weiteren Cooldown-Zauber verfolgen
-/cw remove <ID>     wieder entfernen
-/cw reset           mit Shift+Rechtsklick entfernte Einträge wieder verfolgen
-/cw link <Name>     Accounts verbinden (ohne Name: aktuelles Ziel)
-/cw status          Diagnose zum Abgleich
-/cw sync            jetzt abgleichen
-/cw test            Test-Fenster
-/cw price          Gewinn je Cooldown laut Auctionator-Preisen (Liste im Chat)
-/cw craftdebug      Diagnose: was passiert bei einem Klick auf einen Eintrag
-/cw debug           Rohdaten der bekannten Zauber im Chat
+/mcc                 Übersicht
+/mcc options         Optionen
+/mcc scan            Charakter neu prüfen (Berufsfenster offen = genauester Stand)
+/mcc add <ID>        weiteren Cooldown-Zauber verfolgen
+/mcc remove <ID>     wieder entfernen
+/mcc reset           mit Shift+Rechtsklick entfernte Einträge wieder verfolgen
+/mcc link <Name>     Accounts verbinden (ohne Name: aktuelles Ziel)
+/mcc status          Diagnose zum Abgleich
+/mcc sync            jetzt abgleichen
+/mcc test            Test-Fenster
+/mcc price          Gewinn je Cooldown laut Auctionator-Preisen (Liste im Chat)
+/mcc craftdebug      Diagnose: was passiert bei einem Klick auf einen Eintrag
+/mcc debug           Rohdaten der bekannten Zauber im Chat
 
 FENSTER
 Rechtsklick irgendwo im Fenster (auch auf einem Eintrag) schliesst es. Shift + Rechtsklick auf einen Eintrag
@@ -47,6 +47,8 @@ GRENZEN
 - Salzstreuer: wird erkannt, wenn er in den Taschen liegt (oder die Bank bekannt ist).
 - Cooldowns bis 1 Stunde melden sich nur, wenn die Option aktiviert ist.
 
-UPDATE von CraftWatch (Ordner umbenannt):
-Alten Ordner "CraftWatch" loeschen. Damit Daten und Account-Verbindung erhalten bleiben, in
-WTF\Account\<ACCOUNT>\SavedVariables\ die Datei CraftWatch.lua in MultiCraftCooldowns.lua umbenennen (vor dem Spielstart).
+UPDATE von CraftWatch (Addon umbenannt):
+Alten Ordner "CraftWatch" loeschen. Befehle sind jetzt /mcc und /multicraft (/cw entfaellt).
+Damit Daten und Account-Verbindung erhalten bleiben, in WTF\Account\<ACCOUNT>\SavedVariables\
+die Datei CraftWatch.lua in MultiCraftCooldowns.lua umbenennen (vor dem Spielstart).
+Beide Accounts aktualisieren, da sich auch das Sync-Protokoll geaendert hat.

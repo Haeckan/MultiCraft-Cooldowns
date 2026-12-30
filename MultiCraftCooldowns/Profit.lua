@@ -11,7 +11,7 @@ function ns.Price(itemID)
 	if GetTime() - cacheAt > 20 then wipe(cache) cacheAt = GetTime() end
 	local p = cache[itemID]
 	if p == nil then
-		local ok, v = pcall(api.GetAuctionPriceByItemID, "CraftWatch", itemID)
+		local ok, v = pcall(api.GetAuctionPriceByItemID, "MultiCraftCooldowns", itemID)
 		p = (ok and type(v) == "number" and v > 0) and v or false
 		cache[itemID] = p
 	end
@@ -65,7 +65,7 @@ end
 
 -- Value of everything that is ready now (best recipe each, losses count as zero).
 function ns.ReadyValue()
-	if not CraftWatchDB.opt.profit then return nil end
+	if not MultiCraftCooldownsDB.opt.profit then return nil end
 	local sum, any = 0, false
 	for _, e in ipairs(ns.List()) do
 		if e.remaining == 0 then
@@ -97,14 +97,14 @@ end
 
 -- Short text for a list row.
 function ns.ProfitText(cd)
-	if not CraftWatchDB.opt.profit then return "" end
+	if not MultiCraftCooldownsDB.opt.profit then return "" end
 	local best = ns.EntryProfit(cd)
 	if not best then return "|cff888888-|r" end
 	return ns.Money(best.profit) .. " |cff999999(|r" .. ns.PerHour(best.perHour) .. "|cff999999)|r"
 end
 
 function ns.ProfitTooltip(tip, cd)
-	if not CraftWatchDB.opt.profit then return end
+	if not MultiCraftCooldownsDB.opt.profit then return end
 	if not ns.HasAuctionator() then
 		tip:AddLine(L.noAuctionator, 0.8, 0.5, 0.2)
 		return

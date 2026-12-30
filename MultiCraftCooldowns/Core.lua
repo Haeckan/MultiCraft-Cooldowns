@@ -54,20 +54,20 @@ local function charInfo()
 	local key = name .. "-" .. realm
 	-- version 1.0 stored characters under the first name only
 	local oldKey = first .. "-" .. realm
-	local old = CraftWatchDB.chars[oldKey]
-	if oldKey ~= key and old and old.owner == CraftWatchDB.accountID
-		and old.class == select(2, UnitClass("player")) and not CraftWatchDB.chars[key] then
+	local old = MultiCraftCooldownsDB.chars[oldKey]
+	if oldKey ~= key and old and old.owner == MultiCraftCooldownsDB.accountID
+		and old.class == select(2, UnitClass("player")) and not MultiCraftCooldownsDB.chars[key] then
 		old.name = name
-		CraftWatchDB.chars[key], CraftWatchDB.chars[oldKey] = old, nil
+		MultiCraftCooldownsDB.chars[key], MultiCraftCooldownsDB.chars[oldKey] = old, nil
 	end
-	local c = CraftWatchDB.chars[key]
+	local c = MultiCraftCooldownsDB.chars[key]
 	if not c then
 		c = { name = name, realm = realm, cds = {}, removed = {}, updated = 0 }
-		CraftWatchDB.chars[key] = c
+		MultiCraftCooldownsDB.chars[key] = c
 	end
 	c.class = select(2, UnitClass("player"))
 	c.faction = UnitFactionGroup("player")
-	c.owner = CraftWatchDB.accountID
+	c.owner = MultiCraftCooldownsDB.accountID
 	c.removed = c.removed or {}
 	ns.charKey = key
 	return c
@@ -148,7 +148,7 @@ function ns.Scan()
 	local c = charInfo()
 	local ids = {}
 	for id in pairs(ns.SPELLS) do ids[id] = true end
-	for id in pairs(CraftWatchDB.custom) do ids[id] = true end
+	for id in pairs(MultiCraftCooldownsDB.custom) do ids[id] = true end
 	for _, cd in pairs(c.cds) do
 		for id in pairs(cd.spells) do ids[id] = true end
 	end
@@ -195,7 +195,7 @@ function ns.ScanTradeSkill()
 			local rem = T.GetRecipeCooldown(id)
 			if rem and secret(rem) then rem = nil end
 			local key = keyFor(id)
-			if ns.SPELLS[id] or CraftWatchDB.custom[id] or c.cds[key] or (rem and rem > 60) then
+			if ns.SPELLS[id] or MultiCraftCooldownsDB.custom[id] or c.cds[key] or (rem and rem > 60) then
 				if entry(c, key, id) then
 					running[key] = math.max(running[key] or 0, rem or 0)
 				end
@@ -384,17 +384,17 @@ end
 -- All tracked cooldowns of all characters as a flat list.
 function ns.List()
 	local list, t = {}, now()
-	for charKey, c in pairs(CraftWatchDB.chars) do
+	for charKey, c in pairs(MultiCraftCooldownsDB.chars) do
 		for key, cd in pairs(c.cds) do
 			list[#list + 1] = {
 				charKey = charKey, char = c, key = key, cd = cd,
 				remaining = math.max(cd.readyAt - t, 0),
-				partner = c.owner ~= CraftWatchDB.accountID,
+				partner = c.owner ~= MultiCraftCooldownsDB.accountID,
 			}
 		end
 	end
 	table.sort(list, function(a, b)
-		if CraftWatchDB.opt.sort == "char" and a.charKey ~= b.charKey then
+		if MultiCraftCooldownsDB.opt.sort == "char" and a.charKey ~= b.charKey then
 			if a.partner ~= b.partner then return b.partner end
 			return a.charKey < b.charKey
 		end
@@ -406,10 +406,10 @@ function ns.List()
 end
 
 function ns.Remove(charKey, key)
-	local c = CraftWatchDB.chars[charKey]
+	local c = MultiCraftCooldownsDB.chars[charKey]
 	if not c then return end
 	c.cds[key] = nil
-	if c.owner == CraftWatchDB.accountID then
+	if c.owner == MultiCraftCooldownsDB.accountID then
 		c.removed = c.removed or {}
 		c.removed[key] = true
 		touch(c)
@@ -422,7 +422,7 @@ end
 -- Short = only known recipes with a cooldown of one hour or less. Judged by the recipe,
 -- not by a measured value (a scan may see just the last minutes of a long timer).
 local function alertable(e)
-	if CraftWatchDB.opt.short or e.cd.item then return true end
+	if MultiCraftCooldownsDB.opt.short or e.cd.item then return true end
 	local short = false
 	for id in pairs(e.cd.spells) do
 		local info = ns.SPELLS[id]
@@ -447,7 +447,7 @@ function ns.Check()
 		end
 	end
 	if not next(pending) or ns.InCombat() then return end
-	local opt = CraftWatchDB.opt
+	local opt = MultiCraftCooldownsDB.opt
 	if opt.noInstance and IsInInstance() then return end
 	local list = {}
 	for _, e in pairs(pending) do list[#list + 1] = e end
@@ -473,13 +473,16 @@ local function start()
 	for _, e in ipairs(ns.List()) do
 		if e.remaining == 0 then ns.notified[e.charKey .. "/" .. e.key] = e.cd.readyAt end
 	end
-	if CraftWatchDB.opt.login and ns.isLogin and #ns.List() > 0 then ns.ShowLogin() end
+	if MultiCraftCooldownsDB.opt.login and ns.isLogin and #ns.List() > 0 then ns.ShowLogin() end
 end
 
 function events.ADDON_LOADED(name)
 	if name ~= ADDON then return end
-	CraftWatchDB = CraftWatchDB or {}
-	local db = CraftWatchDB
+	if not MultiCraftCooldownsDB and CraftWatchDB then -- data of the old name CraftWatch
+		MultiCraftCooldownsDB, CraftWatchDB = CraftWatchDB, nil
+	end
+	MultiCraftCooldownsDB = MultiCraftCooldownsDB or {}
+	local db = MultiCraftCooldownsDB
 	db.chars = db.chars or {}
 	db.custom = db.custom or {}
 	db.partners = db.partners or {}
@@ -586,8 +589,8 @@ local function debugDump()
 	end
 end
 
-SLASH_CRAFTWATCH1, SLASH_CRAFTWATCH2 = "/cw", "/craftwatch"
-SlashCmdList.CRAFTWATCH = function(msg)
+SLASH_MULTICRAFT1, SLASH_MULTICRAFT2 = "/mcc", "/multicraft"
+SlashCmdList.MULTICRAFT = function(msg)
 	local cmd, arg = strtrim(msg or ""):match("^(%S*)%s*(.-)$")
 	cmd = cmd:lower()
 	local id = tonumber(arg)
@@ -603,7 +606,7 @@ SlashCmdList.CRAFTWATCH = function(msg)
 		ns.Print(L.scanned:format(n))
 	elseif cmd == "add" then
 		if id and spellName(id) then
-			CraftWatchDB.custom[id] = true
+			MultiCraftCooldownsDB.custom[id] = true
 			charInfo().removed["s" .. id] = nil
 			if entry(charInfo(), keyFor(id), id) then ns.Scan() changed() end
 			ns.Print(L.added:format(id))
@@ -611,7 +614,7 @@ SlashCmdList.CRAFTWATCH = function(msg)
 			ns.Print(L.badSpell)
 		end
 	elseif cmd == "remove" and id then
-		CraftWatchDB.custom[id] = nil
+		MultiCraftCooldownsDB.custom[id] = nil
 		ns.Remove(ns.charKey, "s" .. id)
 		ns.Print(L.removed:format(id))
 	elseif cmd == "reset" then
@@ -639,6 +642,6 @@ SlashCmdList.CRAFTWATCH = function(msg)
 	end
 end
 
-function CraftWatch_OnCompartmentClick(_, button)
+function MultiCraftCooldowns_OnCompartmentClick(_, button)
 	if button == "RightButton" then ns.OpenOptions() else ns.ToggleMain() end
 end

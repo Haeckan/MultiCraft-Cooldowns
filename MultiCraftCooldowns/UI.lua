@@ -90,7 +90,7 @@ end
 -- One secure button for all rows, placed over the hovered row. It is not anchored to the
 -- window, so the windows stay unprotected and can still be handled in combat.
 local function createOverlay()
-	overlay = CreateFrame("Button", "CraftWatchCraftButton", UIParent, "SecureActionButtonTemplate")
+	overlay = CreateFrame("Button", "MultiCraftCooldownsCraftButton", UIParent, "SecureActionButtonTemplate")
 	overlay:SetFrameStrata("DIALOG")
 	overlay:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	overlay:SetAttribute("useOnKeyDown", false)
@@ -250,9 +250,9 @@ local function button(parent, width, text, onClick)
 end
 
 local function buildMain()
-	main = window("CraftWatchFrame", 380, 120)
+	main = window("MultiCraftCooldownsFrame", 380, 120)
 	main.sortButton = button(main, 160, "", function()
-		local opt = CraftWatchDB.opt
+		local opt = MultiCraftCooldownsDB.opt
 		opt.sort = opt.sort == "char" and "time" or "char"
 		ns.Refresh()
 	end)
@@ -279,10 +279,10 @@ function ns.Refresh()
 	if not ns.loaded then return end
 	if main and main:IsShown() then
 		-- the login window is always sorted by time
-		local saved = CraftWatchDB.opt.sort
-		if main.loginMode then CraftWatchDB.opt.sort = "time" end
+		local saved = MultiCraftCooldownsDB.opt.sort
+		if main.loginMode then MultiCraftCooldownsDB.opt.sort = "time" end
 		local list = ns.List()
-		CraftWatchDB.opt.sort = saved
+		MultiCraftCooldownsDB.opt.sort = saved
 		local ready = summary()
 		local value = ns.ReadyValue()
 		main.title:SetText((main.loginMode and L.login or L.title) .. "  |cff33ff33" .. L.nReady:format(ready)
@@ -312,7 +312,7 @@ end
 
 function ns.ShowAlert(list)
 	if not alert then
-		alert = window("CraftWatchAlert", 320, 100)
+		alert = window("MultiCraftCooldownsAlert", 320, 100)
 		alert:ClearAllPoints()
 		alert:SetPoint("TOP", 0, -140)
 		alert.list = {}
@@ -327,7 +327,7 @@ function ns.ShowAlert(list)
 	fill(alert, alert.list)
 	alert:Show()
 	alert.token = (alert.token or 0) + 1
-	local token, delay = alert.token, CraftWatchDB.opt.autoHide
+	local token, delay = alert.token, MultiCraftCooldownsDB.opt.autoHide
 	if delay > 0 then
 		C_Timer.After(delay, function()
 			if alert.token == token and not ns.InCombat() then alert:Hide() end
@@ -352,14 +352,14 @@ function ns.RestoreAfterCombat()
 end
 
 local function placeMinimap()
-	local a = math.rad(CraftWatchDB.opt.minimapAngle)
+	local a = math.rad(MultiCraftCooldownsDB.opt.minimapAngle)
 	local radius = Minimap:GetWidth() / 2 + 8
 	minimapButton:ClearAllPoints()
 	minimapButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * radius, math.sin(a) * radius)
 end
 
 function ns.InitMinimap()
-	local b = CreateFrame("Button", "CraftWatchMinimapButton", Minimap)
+	local b = CreateFrame("Button", "MultiCraftCooldownsMinimapButton", Minimap)
 	minimapButton = b
 	b:SetSize(31, 31)
 	b:SetFrameStrata("MEDIUM")
@@ -386,7 +386,7 @@ function ns.InitMinimap()
 			local mx, my = Minimap:GetCenter()
 			local x, y = GetCursorPosition()
 			local scale = Minimap:GetEffectiveScale()
-			CraftWatchDB.opt.minimapAngle = math.deg(math.atan2(y / scale - my, x / scale - mx))
+			MultiCraftCooldownsDB.opt.minimapAngle = math.deg(math.atan2(y / scale - my, x / scale - mx))
 			placeMinimap()
 		end)
 	end)
@@ -405,10 +405,10 @@ function ns.InitMinimap()
 	end)
 	b:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	placeMinimap()
-	b:SetShown(CraftWatchDB.opt.minimap)
+	b:SetShown(MultiCraftCooldownsDB.opt.minimap)
 	ns.Refresh()
 end
 
 function ns.UpdateMinimap()
-	if minimapButton then minimapButton:SetShown(CraftWatchDB.opt.minimap) end
+	if minimapButton then minimapButton:SetShown(MultiCraftCooldownsDB.opt.minimap) end
 end

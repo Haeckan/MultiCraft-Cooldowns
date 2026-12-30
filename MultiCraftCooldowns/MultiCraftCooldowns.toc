@@ -3,10 +3,10 @@
 ## Notes: Crafting cooldowns of all characters on both accounts
 ## Notes-deDE: Crafting-Cooldowns aller Charaktere beider Accounts
 ## Author: Stefan
-## Version: 1.3.2
-## SavedVariables: CraftWatchDB
+## Version: 1.4.0
+## SavedVariables: MultiCraftCooldownsDB, CraftWatchDB
 ## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01
-## AddonCompartmentFunc: CraftWatch_OnCompartmentClick
+## AddonCompartmentFunc: MultiCraftCooldowns_OnCompartmentClick
 
 Locale.lua
 Data.lua

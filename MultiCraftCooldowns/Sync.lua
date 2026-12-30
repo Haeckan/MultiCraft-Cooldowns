@@ -1,7 +1,7 @@
 local _, ns = ...
 local L = ns.L
 
-local PREFIX = "CraftWatch1"
+local PREFIX = "MultiCraft1"
 local CHUNK = 180
 local RS, FS, US = "\1", "\2", "\3"
 
@@ -33,7 +33,7 @@ local function me() return echoName or (ns.UnitFullName("player")) end
 local stats = { received = 0, rejected = 0, lastFrom = "-" }
 
 local function say(level, msg)
-	if CraftWatchDB.opt.level >= level then ns.Print(msg) end
+	if MultiCraftCooldownsDB.opt.level >= level then ns.Print(msg) end
 end
 
 -- Small string hash. The token binds the shared secret to the sending character,
@@ -84,9 +84,9 @@ local function send(text, channel, target)
 end
 
 local function whisper(kind, id, target, rest)
-	local partner = CraftWatchDB.partners[id]
+	local partner = MultiCraftCooldownsDB.partners[id]
 	if not partner then return end
-	send(table.concat({ kind, CraftWatchDB.accountID, token(partner.secret, me()), rest or "" }, "|"), "WHISPER", target)
+	send(table.concat({ kind, MultiCraftCooldownsDB.accountID, token(partner.secret, me()), rest or "" }, "|"), "WHISPER", target)
 end
 
 local function serialize(key, c)
@@ -111,8 +111,8 @@ local function apply(data, id)
 	local key, name, realm, class, faction, updated = unpack(head)
 	updated = tonumber(updated)
 	if not key or not name or not updated then return end
-	local old = CraftWatchDB.chars[key]
-	if old and (old.owner == CraftWatchDB.accountID or (old.updated or 0) >= updated) then return false, name end
+	local old = MultiCraftCooldownsDB.chars[key]
+	if old and (old.owner == MultiCraftCooldownsDB.accountID or (old.updated or 0) >= updated) then return false, name end
 	local c = { name = name, realm = realm, class = class ~= "" and class or nil,
 		faction = faction ~= "" and faction or nil, updated = updated, owner = id, cds = {} }
 	for i = 2, #records do
@@ -125,8 +125,8 @@ local function apply(data, id)
 			c.cds[cdKey] = cd
 		end
 	end
-	CraftWatchDB.chars[key] = c
-	CraftWatchDB.partners[id].chars[name] = true
+	MultiCraftCooldownsDB.chars[key] = c
+	MultiCraftCooldownsDB.partners[id].chars[name] = true
 	return true, name
 end
 
@@ -140,18 +140,18 @@ local function sendChar(id, target, key, c)
 end
 
 local function sendAll(id, target)
-	for key, c in pairs(CraftWatchDB.chars) do
-		if c.owner == CraftWatchDB.accountID then sendChar(id, target, key, c) end
+	for key, c in pairs(MultiCraftCooldownsDB.chars) do
+		if c.owner == MultiCraftCooldownsDB.accountID then sendChar(id, target, key, c) end
 	end
 	whisper("E", id, target)
 end
 
 function ns.Push()
-	if pushQueued or not ns.syncReady or not CraftWatchDB.opt.sync then return end
+	if pushQueued or not ns.syncReady or not MultiCraftCooldownsDB.opt.sync then return end
 	pushQueued = true
 	C_Timer.After(2, function()
 		pushQueued = false
-		local c = CraftWatchDB.chars[ns.charKey]
+		local c = MultiCraftCooldownsDB.chars[ns.charKey]
 		for id, target in pairs(online) do
 			sendChar(id, target, ns.charKey, c)
 		end
@@ -164,16 +164,16 @@ end
 
 -- Find the linked account: ask the guild, optionally whisper its known characters.
 local function discover(whisperKnown)
-	if not CraftWatchDB.opt.sync or not next(CraftWatchDB.partners) then return end
-	if IsInGuild() then send("W|" .. CraftWatchDB.accountID, "GUILD") end
+	if not MultiCraftCooldownsDB.opt.sync or not next(MultiCraftCooldownsDB.partners) then return end
+	if IsInGuild() then send("W|" .. MultiCraftCooldownsDB.accountID, "GUILD") end
 	if not whisperKnown then return end
-	for id, partner in pairs(CraftWatchDB.partners) do
+	for id, partner in pairs(MultiCraftCooldownsDB.partners) do
 		local names = {}
 		if partner.lastChar then names[partner.lastChar] = true end
 		for name in pairs(partner.chars) do names[name] = true end
 		local myFaction = UnitFactionGroup("player")
 		for name in pairs(names) do
-			local c = CraftWatchDB.chars[bare(name) .. "-" .. GetNormalizedRealmName()]
+			local c = MultiCraftCooldownsDB.chars[bare(name) .. "-" .. GetNormalizedRealmName()]
 			local reachable = not c or (c.faction == myFaction)
 			if reachable and canon(name) ~= canon(me()) then
 				probe(name)
@@ -184,7 +184,7 @@ local function discover(whisperKnown)
 end
 
 function ns.SyncNow()
-	if not CraftWatchDB.opt.sync then return end
+	if not MultiCraftCooldownsDB.opt.sync then return end
 	for id, target in pairs(online) do
 		probe(target)
 		whisper("H", id, target)
@@ -194,7 +194,7 @@ end
 
 -- name empty = use the current target
 function ns.Pair(name)
-	if not CraftWatchDB.opt.sync then return end
+	if not MultiCraftCooldownsDB.opt.sync then return end
 	local target = name and bare(name) or ""
 	if target == "" and UnitIsPlayer("target") then target = ns.UnitFullName("target") or "" end
 	if target == "" then
@@ -206,9 +206,9 @@ function ns.Pair(name)
 		ns.Print(L.needSurname)
 		return
 	end
-	local secretKey = hash(CraftWatchDB.accountID .. GetTime() .. math.random()) .. hash(target .. time() .. math.random())
+	local secretKey = hash(MultiCraftCooldownsDB.accountID .. GetTime() .. math.random()) .. hash(target .. time() .. math.random())
 	requests[secretKey] = target
-	send("PR|" .. CraftWatchDB.accountID .. "|" .. secretKey, "WHISPER", target)
+	send("PR|" .. MultiCraftCooldownsDB.accountID .. "|" .. secretKey, "WHISPER", target)
 	ns.Print(L.pairSent:format(target))
 	C_Timer.After(70, function()
 		if requests[secretKey] then
@@ -220,7 +220,7 @@ end
 
 function ns.Status()
 	ns.Print(L.stMe:format(me()))
-	for _, partner in pairs(CraftWatchDB.partners) do
+	for _, partner in pairs(MultiCraftCooldownsDB.partners) do
 		ns.Print(L.stPartner:format(partner.lastChar or "?"))
 	end
 	for _, target in pairs(online) do ns.Print(L.online:format(target)) end
@@ -236,54 +236,54 @@ end
 
 function ns.Forget(id)
 	online[id] = nil
-	for key, c in pairs(CraftWatchDB.chars) do
-		if c.owner == id then CraftWatchDB.chars[key] = nil end
+	for key, c in pairs(MultiCraftCooldownsDB.chars) do
+		if c.owner == id then MultiCraftCooldownsDB.chars[key] = nil end
 	end
 	ns.Refresh()
 end
 
 local function link(id, secretKey, sender)
-	local old = CraftWatchDB.partners[id]
-	CraftWatchDB.partners[id] = { secret = secretKey, chars = old and old.chars or {}, lastChar = sender }
+	local old = MultiCraftCooldownsDB.partners[id]
+	MultiCraftCooldownsDB.partners[id] = { secret = secretKey, chars = old and old.chars or {}, lastChar = sender }
 	sender = bare(sender)
-	CraftWatchDB.partners[id].lastChar = sender
-	CraftWatchDB.partners[id].chars[sender] = true
+	MultiCraftCooldownsDB.partners[id].lastChar = sender
+	MultiCraftCooldownsDB.partners[id].chars[sender] = true
 	online[id] = sender
 	ns.Print(L.paired:format(sender))
 	if ns.RefreshOptions then ns.RefreshOptions() end
 end
 
-StaticPopupDialogs.CRAFTWATCH_PAIR = {
+StaticPopupDialogs.MULTICRAFT_PAIR = {
 	text = "%s",
 	button1 = ACCEPT or "Accept",
 	button2 = DECLINE or "Decline",
 	OnAccept = function(_, data)
 		link(data.id, data.secret, data.sender)
-		send("PA|" .. CraftWatchDB.accountID .. "|" .. data.secret, "WHISPER", data.sender)
+		send("PA|" .. MultiCraftCooldownsDB.accountID .. "|" .. data.secret, "WHISPER", data.sender)
 		sendAll(data.id, data.sender)
 	end,
 	timeout = 60, whileDead = true, hideOnEscape = true, preferredIndex = 3,
 }
 
 local function onMessage(text, channel, sender)
-	if not CraftWatchDB.opt.sync then return end
+	if not MultiCraftCooldownsDB.opt.sync then return end
 	local kind, id, rest = text:match("^(%u+)|([^|]+)|?(.*)$")
 	if not kind then return end
-	if id == CraftWatchDB.accountID then
+	if id == MultiCraftCooldownsDB.accountID then
 		if channel == "GUILD" and kind == "W" then echoName = bare(sender) end
 		return
 	end
 	stats.received, stats.lastFrom = stats.received + 1, sender
 
 	if channel == "GUILD" then
-		if kind == "W" and CraftWatchDB.partners[id] then whisper("H", id, sender) end
+		if kind == "W" and MultiCraftCooldownsDB.partners[id] then whisper("H", id, sender) end
 		return
 	end
 	if channel ~= "WHISPER" then return end
 
 	if kind == "PR" then
 		if rest == "" or ns.InCombat() then return end
-		StaticPopup_Show("CRAFTWATCH_PAIR", L.pairAsk:format(sender), nil, { id = id, secret = rest, sender = sender })
+		StaticPopup_Show("MULTICRAFT_PAIR", L.pairAsk:format(sender), nil, { id = id, secret = rest, sender = sender })
 		return
 	elseif kind == "PA" then
 		-- matched by the secret, not by how the name was typed
@@ -295,7 +295,7 @@ local function onMessage(text, channel, sender)
 		return
 	end
 
-	local partner = CraftWatchDB.partners[id]
+	local partner = MultiCraftCooldownsDB.partners[id]
 	local auth, body = rest:match("^([^|]*)|?(.*)$")
 	if not partner or auth ~= token(partner.secret, sender) then
 		stats.rejected = stats.rejected + 1
@@ -374,7 +374,7 @@ function ns.InitSync()
 		ns.syncReady = true
 		discover(true)
 		C_Timer.After(15, function()
-			if CraftWatchDB.opt.sync and next(CraftWatchDB.partners) then
+			if MultiCraftCooldownsDB.opt.sync and next(MultiCraftCooldownsDB.partners) then
 				local id, target = next(online)
 				say(1, id and L.online:format(target) or L.noneOnline)
 			end
@@ -391,11 +391,11 @@ function ns.events.CHAT_MSG_ADDON(prefix, text, channel, sender)
 end
 
 function ns.events.PLAYER_LOGOUT()
-	if not CraftWatchDB.opt.sync then return end
+	if not MultiCraftCooldownsDB.opt.sync then return end
 	for id, target in pairs(online) do
-		local partner = CraftWatchDB.partners[id]
+		local partner = MultiCraftCooldownsDB.partners[id]
 		if partner then
-			C_ChatInfo.SendAddonMessage(PREFIX, "B|" .. CraftWatchDB.accountID .. "|" .. token(partner.secret, me()) .. "|", "WHISPER", target)
+			C_ChatInfo.SendAddonMessage(PREFIX, "B|" .. MultiCraftCooldownsDB.accountID .. "|" .. token(partner.secret, me()) .. "|", "WHISPER", target)
 		end
 	end
 end
