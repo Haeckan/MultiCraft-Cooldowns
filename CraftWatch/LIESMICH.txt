@@ -1,0 +1,48 @@
+CraftWatch 1.3.1 (WoW Forever 1.60.1)
+
+INSTALLATION
+Ordner "CraftWatch" nach <WoW>\_classic_beta_\Interface\AddOns\ kopieren
+(bzw. in den AddOns-Ordner deiner Forever-Installation, dort wo auch SyndicatorLink liegt).
+Auf beiden Accounts aktivieren.
+
+ERSTE SCHRITTE
+1. Auf jedem Handwerker einloggen und einmal das Berufsfenster oeffnen.
+2. Account-Abgleich: beide Accounts online, dann auf einem: /cw link <Vorname Nachname>  (oder den Char ins Ziel nehmen: /cw link)
+   und auf dem anderen "Annehmen" klicken. Einmalig.
+
+BEFEHLE
+/cw                 Übersicht
+/cw options         Optionen
+/cw scan            Charakter neu prüfen (Berufsfenster offen = genauester Stand)
+/cw add <ID>        weiteren Cooldown-Zauber verfolgen
+/cw remove <ID>     wieder entfernen
+/cw reset           mit Shift+Rechtsklick entfernte Einträge wieder verfolgen
+/cw link <Name>     Accounts verbinden (ohne Name: aktuelles Ziel)
+/cw status          Diagnose zum Abgleich
+/cw sync            jetzt abgleichen
+/cw test            Test-Fenster
+/cw price          Gewinn je Cooldown laut Auctionator-Preisen (Liste im Chat)
+/cw craftdebug      Diagnose: was passiert bei einem Klick auf einen Eintrag
+/cw debug           Rohdaten der bekannten Zauber im Chat
+
+FENSTER
+Rechtsklick irgendwo im Fenster (auch auf einem Eintrag) schliesst es. Shift + Rechtsklick auf einen Eintrag
+verfolgt ihn nicht mehr.
+
+HERSTELLEN PER KLICK
+Linksklick auf einen bereiten Eintrag des eingeloggten Chars. Ist das Berufsfenster zu,
+öffnet der erste Klick den Beruf, der nächste stellt direkt her (Rezeptauswahl nicht nötig). Salzstreuer und Dedicated Study
+brauchen nur einen Klick. Nicht im Kampf.
+
+GEWINNANZEIGE
+Braucht das Addon Auctionator und einen Scan des Auktionshauses. Pro Eintrag: Gewinn je Herstellung
+(Verkauf nach 5 % Gebuehr minus Materialkosten) und Gewinn pro Stunde des Cooldowns. Bei Transmutationen
+zaehlt das Rezept mit dem besten Wert pro Stunde. Details im Tooltip.
+
+GRENZEN
+- Nicht im Spiel getestet, nur in einer simulierten Umgebung.
+- Der Abgleich braucht gleichen Realm und gleiche Fraktion und beide Accounts gleichzeitig online.
+- Automatisches Wiederfinden neuer Charaktere läuft über die Gilde (beide in derselben).
+- Dedicated Study (Zauber 1225469, 23 h): falls es nicht beim Login erscheint, einmal wirken.
+- Salzstreuer: wird erkannt, wenn er in den Taschen liegt (oder die Bank bekannt ist).
+- Cooldowns bis 1 Stunde melden sich nur, wenn die Option aktiviert ist.

@@ -1,0 +1,88 @@
+# CraftWatch
+
+Tracks the crafting cooldowns of all your characters on both WoW accounts, tells you when one is ready and lets you craft it with a click. Built for **WoW Forever** (interface 16001).
+
+> Status: tested in a simulated client only (`tests/run.lua`). Please report in-game problems as issues, ideally with the output of `/cw status` and any Lua error text.
+
+## Features
+
+- One window with a progress bar per cooldown, sorted by character or by time, sized automatically to its content
+- Tracks Transmute: Arcanite and Legionite, all essence transmutes, Iron to Gold, Mithril to Truesilver, Elemental Fire, Mooncloth, Salt Shaker and the Legacy perk Dedicated Study
+- Shared transmute timers are merged into one line
+- Detects the cooldowns of each character by itself (known recipes, profession window, crafting)
+- Overview window at login: what is ready and when the rest will be
+- Popup, chat message and sound when a cooldown becomes ready, only outside of combat
+- Automatic sync of both accounts, including characters you have not played this session
+- Craft a ready entry with one click
+- Minimap button with a counter of ready crafts, drag to move
+- Options page for alerts, language and account link
+- English and German, follows the game language by default
+
+- Profit per craft and per hour from Auctionator prices (sale after 5% cut minus reagents)
+- Right click closes the window
+
+## Installation
+
+Copy the `CraftWatch` folder to `<WoW>/_classic_beta_/Interface/AddOns/` on both accounts.
+
+## Setup (once per account)
+
+1. Install CraftWatch on both accounts and open your profession window once on each crafter.
+2. Log in to both accounts, target the other character and type `/cw link` (or `/cw link First Surname`).
+3. Accept the request on the other account. From then on both lists sync automatically.
+
+## Commands
+
+- `/cw` - open / close the window
+- `/cw options` - open the options
+- `/cw link [First Surname]` - link the other account, without a name it uses your target
+- `/cw sync` - sync now
+- `/cw status` - sync diagnostics
+- `/cw add <spellID>` - track another cooldown spell
+- `/cw remove <spellID>` - stop tracking it
+- `/cw scan` - re-check this character
+- `/cw test` - show a sample alert
+
+Minimap button: left-click window, right-click options. Shift + right-click on an entry stops tracking it.
+
+- `/cw price` - profit list from Auctionator prices
+- `/cw craftdebug` - diagnostics for click crafting
+
+## Chat output levels
+
+- Minimal - status at login only
+- Normal - first sync per login
+- Everything - every sync message
+
+## How it works
+
+Cooldowns are read from the game for the character you are logged in with and saved with their ready time. Other characters are counted down with the real clock. The two accounts exchange their own characters with addon messages (whispers between your linked characters, plus a guild message to find the partner again after a relog). Only changed characters are sent. Characters of the other account are shown but never overwrite your own.
+
+## Requirements and limitations
+
+- WoW Forever, both accounts on the same realm and faction, both online for a sync
+- Each character has to log in once (or open the profession window) so its cooldowns are known
+- Finding the other account again after a relog works best if both are in the same guild
+- Blizzard does not allow addons to craft directly: a click passes to the Create button of the profession window, so a recipe may need one extra click to open the profession
+- Alerts, crafting and options are disabled during combat
+- Missing cooldown: cast it once or add its spell ID with `/cw add`
+
+## Tests
+
+```
+lua5.1 tests/run.lua
+```
+
+Runs two simulated clients against a stubbed WoW API (linking, sync, alerts, click actions, profit). It does not replace testing in the game.
+
+## Privacy
+
+Nothing leaves the game. Data is only sent between your own linked characters through the normal addon message channel and is stored in the addon's SavedVariables file.
+
+## AI disclosure
+
+The code and text were written with the help of an AI assistant (Claude).
+
+## Credits
+
+Inspired by Cooldown Crafter and Forever Crafting Cooldowns. The two-account link follows the idea of Syndicator Link. Unofficial, not affiliated with Blizzard Entertainment. No libraries are bundled.

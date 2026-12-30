@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: CraftWatch
+## Notes: Crafting cooldowns of all characters on both accounts
+## Notes-deDE: Crafting-Cooldowns aller Charaktere beider Accounts
+## Author: Stefan
+## Version: 1.3.1
+## SavedVariables: CraftWatchDB
+## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01
+## AddonCompartmentFunc: CraftWatch_OnCompartmentClick
+
+Locale.lua
+Data.lua
+Profit.lua
+Core.lua
+UI.lua
+Options.lua
+Sync.lua
