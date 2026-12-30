@@ -1,7 +1,7 @@
 MultiCraft Cooldowns 1.3.2 (WoW Forever 1.60.1)
 
 INSTALLATION
-Ordner "CraftWatch" nach <WoW>\_classic_beta_\Interface\AddOns\ kopieren
+Ordner "MultiCraftCooldowns" nach <WoW>\_classic_beta_\Interface\AddOns\ kopieren
 (bzw. in den AddOns-Ordner deiner Forever-Installation, dort wo auch SyndicatorLink liegt).
 Auf beiden Accounts aktivieren.
 
@@ -46,3 +46,7 @@ GRENZEN
 - Dedicated Study (Zauber 1225469, 23 h): falls es nicht beim Login erscheint, einmal wirken.
 - Salzstreuer: wird erkannt, wenn er in den Taschen liegt (oder die Bank bekannt ist).
 - Cooldowns bis 1 Stunde melden sich nur, wenn die Option aktiviert ist.
+
+UPDATE von CraftWatch (Ordner umbenannt):
+Alten Ordner "CraftWatch" loeschen. Damit Daten und Account-Verbindung erhalten bleiben, in
+WTF\Account\<ACCOUNT>\SavedVariables\ die Datei CraftWatch.lua in MultiCraftCooldowns.lua umbenennen (vor dem Spielstart).

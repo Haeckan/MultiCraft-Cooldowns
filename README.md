@@ -23,7 +23,7 @@ Tracks the crafting cooldowns of all your characters on both WoW accounts, tells
 
 ## Installation
 
-Copy the `CraftWatch` folder to `<WoW>/_classic_beta_/Interface/AddOns/` on both accounts.
+Copy the `MultiCraftCooldowns` folder to `<WoW>/_classic_beta_/Interface/AddOns/` on both accounts.
 
 ## Setup (once per account)
 
@@ -86,3 +86,7 @@ The code and text were written with the help of an AI assistant (Claude).
 ## Credits
 
 Inspired by Cooldown Crafter and Forever Crafting Cooldowns. The two-account link follows the idea of Syndicator Link. Unofficial, not affiliated with Blizzard Entertainment. No libraries are bundled.
+
+## Upgrading from CraftWatch
+
+The folder was renamed to `MultiCraftCooldowns`. Delete the old `CraftWatch` folder. To keep your data and the account link, rename `WTF/Account/<ACCOUNT>/SavedVariables/CraftWatch.lua` to `MultiCraftCooldowns.lua` before starting the game.
