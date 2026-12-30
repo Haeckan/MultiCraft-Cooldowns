@@ -19,7 +19,7 @@ ns.now = now
 local function secret(v) return issecretvalue ~= nil and issecretvalue(v) end
 ns.secret = secret
 
-function ns.Print(msg) print("|cff33ccffCraftWatch|r: " .. msg) end
+function ns.Print(msg) print("|cff33ccffMultiCraft Cooldowns|r: " .. msg) end
 
 function ns.InCombat()
 	return InCombatLockdown() or UnitAffectingCombat("player")

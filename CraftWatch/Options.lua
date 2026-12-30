@@ -54,7 +54,7 @@ end
 
 local function buildGeneral()
 	local p = CreateFrame("Frame")
-	header(p, "CraftWatch")
+	header(p, "MultiCraft Cooldowns")
 	check(p, -48, "login", "oLogin")
 	check(p, -78, "popup", "oPopup")
 	check(p, -108, "chat", "oChat")
@@ -171,7 +171,7 @@ end
 
 function ns.InitOptions()
 	local general, sync = buildGeneral(), buildSync()
-	category = Settings.RegisterCanvasLayoutCategory(general, "CraftWatch")
+	category = Settings.RegisterCanvasLayoutCategory(general, "MultiCraft Cooldowns")
 	syncCategory = Settings.RegisterCanvasLayoutSubcategory(category, sync, L.sync)
 	Settings.RegisterAddOnCategory(category)
 	refresh()

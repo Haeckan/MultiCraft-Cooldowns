@@ -1,4 +1,4 @@
-# CraftWatch
+# MultiCraft Cooldowns
 
 Tracks the crafting cooldowns of all your characters on both WoW accounts, tells you when one is ready and lets you craft it with a click. Built for **WoW Forever** (interface 16001).
 
@@ -27,7 +27,7 @@ Copy the `CraftWatch` folder to `<WoW>/_classic_beta_/Interface/AddOns/` on both
 
 ## Setup (once per account)
 
-1. Install CraftWatch on both accounts and open your profession window once on each crafter.
+1. Install MultiCraft Cooldowns on both accounts and open your profession window once on each crafter.
 2. Log in to both accounts, target the other character and type `/cw link` (or `/cw link First Surname`).
 3. Accept the request on the other account. From then on both lists sync automatically.
 
