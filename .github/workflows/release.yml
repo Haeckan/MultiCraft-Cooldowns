@@ -24,4 +24,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" "MultiCraftCooldowns-${GITHUB_REF_NAME}.zip" \
-            --title "MultiCraft Cooldowns $GITHUB_REF_NAME" --generate-notes
+            --title "MultiCraft Cooldowns $GITHUB_REF_NAME" --generate-notes \
+            --notes "**Download: MultiCraftCooldowns-${GITHUB_REF_NAME}.zip** (under Assets). Extract the MultiCraftCooldowns folder into Interface/AddOns."

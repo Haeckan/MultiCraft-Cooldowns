@@ -1,4 +1,4 @@
-MultiCraft Cooldowns 1.4.0 (WoW Forever 1.60.1)
+MultiCraft Cooldowns 1.4.1 (WoW Forever 1.60.1)
 
 INSTALLATION
 Ordner "MultiCraftCooldowns" nach <WoW>\_classic_beta_\Interface\AddOns\ kopieren

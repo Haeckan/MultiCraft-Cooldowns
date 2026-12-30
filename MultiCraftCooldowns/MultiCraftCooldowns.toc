@@ -3,7 +3,7 @@
 ## Notes: Crafting cooldowns of all characters on both accounts
 ## Notes-deDE: Crafting-Cooldowns aller Charaktere beider Accounts
 ## Author: Stefan
-## Version: 1.4.0
+## Version: 1.4.1
 ## SavedVariables: MultiCraftCooldownsDB, CraftWatchDB
 ## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01
 ## AddonCompartmentFunc: MultiCraftCooldowns_OnCompartmentClick
