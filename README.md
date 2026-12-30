@@ -2,7 +2,7 @@
 
 Tracks the crafting cooldowns of all your characters on both WoW accounts, tells you when one is ready and lets you craft it with a click. Built for **WoW Forever** (interface 16001).
 
-> Status: tested in a simulated client only (`tests/run.lua`). Please report in-game problems as issues, ideally with the output of `/cw status` and any Lua error text.
+> Status: tested in game on WoW Forever live servers by the author, plus a simulated client (`tests/run.lua`). Please report problems as issues, ideally with the output of `/cw status` and any Lua error text.
 
 ## Features
 
