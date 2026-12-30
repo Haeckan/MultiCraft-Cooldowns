@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tag matches TOC version
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -q "^## Version: $v$" MultiCraftCooldowns/MultiCraftCooldowns.toc \
+            || { echo "TOC version does not match tag $GITHUB_REF_NAME"; exit 1; }
+      - name: Package
+        run: zip -r "MultiCraftCooldowns-${GITHUB_REF_NAME}.zip" MultiCraftCooldowns
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "MultiCraftCooldowns-${GITHUB_REF_NAME}.zip" \
+            --title "MultiCraft Cooldowns $GITHUB_REF_NAME" --generate-notes
