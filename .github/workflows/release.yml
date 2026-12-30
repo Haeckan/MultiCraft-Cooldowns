@@ -34,7 +34,7 @@ jobs:
         env:
           CF_PROJECT_ID: "1918212"
           # Game version name exactly as CurseForge lists it for WoW Forever
-          GAME_VERSION: "1.60.2"
+          GAME_VERSION: "1.60.1"
         run: |
           set -euo pipefail
           api="https://wow.curseforge.com/api"
