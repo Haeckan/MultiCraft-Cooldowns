@@ -1,5 +1,6 @@
 # Keep GitHub's automatic "Source code" zip free of dev files
 .github export-ignore
+docs export-ignore
 tests export-ignore
 .gitignore export-ignore
 .gitattributes export-ignore

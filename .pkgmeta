@@ -1,3 +1,15 @@
+# Configuration for the BigWigs packager (https://github.com/BigWigsMods/packager).
+# The release zip contains only the addon: MultiCraftCooldowns/<addon files> (+ LICENSE, CHANGELOG.md).
 package-as: MultiCraftCooldowns
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
 ignore:
-  - LIESMICH.txt
+  - README.md
+  - docs
+  - tests
+  - .github
+  - .gitignore
+  - .gitattributes

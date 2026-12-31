@@ -1,0 +1,21 @@
+# Changelog
+
+## 1.4.2
+- Release packaging reworked: the zip is now built with the BigWigs packager. It contains only the addon (no readme, tests or workflow files) and now includes the license and this changelog.
+- The addon version comes from the git tag; beta/alpha tags are published as beta/alpha, also on CurseForge.
+- CurseForge upload errors are no longer ignored (the release run fails visibly).
+- The German readme moved to `docs/LIESMICH.txt` and is no longer part of the addon zip.
+
+## 1.4.1
+- Slimmer GitHub source archive (development files are excluded).
+- Download hint in the release notes.
+- CurseForge project ID added to the TOC.
+
+## 1.4.0
+- All internal names renamed to MultiCraft Cooldowns (saved data of the old name CraftWatch is migrated automatically).
+
+## 1.3.2
+- Display name changed to MultiCraft Cooldowns; addon folder renamed to `MultiCraftCooldowns`.
+
+## 1.3.1
+- First published version (as CraftWatch): crafting cooldown tracker for WoW Forever.

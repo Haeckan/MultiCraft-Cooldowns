@@ -75,6 +75,20 @@ lua5.1 tests/run.lua
 
 Runs two simulated clients against a stubbed WoW API (linking, sync, alerts, click actions, profit). It does not replace testing in the game.
 
+## Releases
+
+The addon lives in the repository root. A release zip contains **only the addon** (`MultiCraftCooldowns/...`), not the repository files; this is controlled by [`.pkgmeta`](.pkgmeta). Releases are built by [GitHub Actions](.github/workflows/release.yml) with the [BigWigs packager](https://github.com/BigWigsMods/packager):
+
+```bash
+# 1. add the changes to CHANGELOG.md and commit
+# 2. tag and push - the workflow builds the zip, publishes the GitHub release
+#    and uploads the file to CurseForge
+git tag v1.4.2          # v1.4.2-beta / -alpha publishes as beta / alpha
+git push origin v1.4.2
+```
+
+The version comes from the tag (the TOC contains `@project-version@`, so a copy straight from the repository shows that placeholder). The CurseForge upload needs the repository secret `CF_API_KEY`; the project ID and game versions are read from the TOC. A manual run of the workflow (*Actions, Release, Run workflow*, dry run enabled) only builds the zip and attaches it to the run.
+
 ## Privacy
 
 Nothing leaves the game. Data is only sent between your own linked characters through the normal addon message channel and is stored in the addon's SavedVariables file.

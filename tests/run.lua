@@ -1,5 +1,5 @@
 -- Two simulated clients (accounts) running the addon against a stubbed WoW API.
-local DIR = os.getenv("CWDIR") or "./MultiCraftCooldowns/"
+local DIR = os.getenv("CWDIR") or "./"
 local clock, timers = 1000000, {}
 local clients = {}
 local fails = 0
