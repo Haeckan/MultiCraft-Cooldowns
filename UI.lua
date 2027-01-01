@@ -1,7 +1,7 @@
 local _, ns = ...
 local L = ns.L
 
-local ROW, GAP, SECTION = 40, 4, 18
+local ROW, GAP, SECTION = 32, 3, 16
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local FLAT = { bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 }
 local main, alert
@@ -243,15 +243,15 @@ local function createRow(f, i)
 	row.bar = bar
 	-- icon and texts belong to the bar so they are drawn above it
 	row.icon = bar:CreateTexture(nil, "OVERLAY")
-	row.icon:SetSize(28, 28)
-	row.icon:SetPoint("LEFT", row, "LEFT", 7, 0)
+	row.icon:SetSize(22, 22)
+	row.icon:SetPoint("LEFT", row, "LEFT", 6, 0)
 	row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 	row.name = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	row.name:SetPoint("TOPLEFT", row, "TOPLEFT", 44, -7)
+	row.name:SetPoint("TOPLEFT", row, "TOPLEFT", 36, -4)
 	row.name:SetJustifyH("LEFT")
 	row.name:SetWordWrap(false)
 	row.char = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	row.char:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 44, 7)
+	row.char:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 36, 4)
 	row.char:SetJustifyH("LEFT")
 	row.char:SetWordWrap(false)
 	-- marks characters of the second account
@@ -261,8 +261,8 @@ local function createRow(f, i)
 	row.badge:SetShadowOffset(0, 0)
 	row.badgeBack = bar:CreateTexture(nil, "ARTWORK")
 	row.badgeBack:SetColorTexture(0.94, 0.71, 0.30, 1)
-	row.badgeBack:SetPoint("TOPLEFT", row.badge, "TOPLEFT", -4, 2)
-	row.badgeBack:SetPoint("BOTTOMRIGHT", row.badge, "BOTTOMRIGHT", 4, -2)
+	row.badgeBack:SetPoint("TOPLEFT", row.badge, "TOPLEFT", -4, 1)
+	row.badgeBack:SetPoint("BOTTOMRIGHT", row.badge, "BOTTOMRIGHT", 4, -1)
 	row.time = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	row.time:SetPoint("RIGHT", row, "RIGHT", -10, 0)
 	row.time:SetWidth(76)
@@ -362,20 +362,36 @@ local function fill(f, list, grouped)
 	for i = #list + 1, #f.rows do f.rows[i]:Hide() end
 	for i = sections + 1, #f.sections do f.sections[i]:Hide() end
 
+	local opt = MultiCraftCooldownsDB.opt
 	local content = #list > 0 and y - GAP or 40
-	local maxHeight = math.floor(UIParent:GetHeight() * 0.75 / MultiCraftCooldownsDB.opt.scale)
-	local height = math.min(content + 98, maxHeight)
-	local scrolling = content + 98 > maxHeight
+	local maxHeight = math.floor(UIParent:GetHeight() * 0.75 / opt.scale)
+	-- never higher than the content, so no empty space appears when entries go away
+	local natural = math.min(content + 98, maxHeight)
+	local minHeight = math.min(98 + ROW, natural)
+	local height = natural
+	if f.resizable and opt.height then height = math.max(minHeight, math.min(opt.height, natural)) end
+	if f.sizing then height = f:GetHeight() end
+	local scrolling = content + 98 > height
 	local right = scrolling and 32 or 12
 
-	local width = math.max(f.minWidth, 44 + textWidth + (profitWidth > 0 and profitWidth + 16 or 0) + 86 + 12 + right)
+	local width = math.max(f.minWidth, 36 + textWidth + (profitWidth > 0 and profitWidth + 16 or 0) + 86 + 12 + right)
 	if #list == 0 then width = math.max(width, math.ceil(f.empty:GetStringWidth()) + 60) end
 	-- title and counter must not run into the buttons at the top right
 	local header = math.ceil(f.title:GetStringWidth()) + 14 + (f.logoutButton and 140 or 48)
 	if f.pillBack:IsShown() then header = header + math.ceil(f.pill:GetStringWidth()) + 22 end
 	width = math.max(width, header)
 
-	f:SetSize(width, height)
+	if f.resizable then
+		if f.SetResizeBounds then
+			f:SetResizeBounds(width, minHeight, math.max(width, UIParent:GetWidth()), natural)
+		end
+		width = math.max(width, opt.width or 0)
+	end
+	if f.sizing then
+		width = f:GetWidth()
+	else
+		f:SetSize(width, height)
+	end
 	f.child:SetSize(width - 12 - right, content)
 	f.scroll:SetPoint("BOTTOMRIGHT", -right, 50)
 	for i = 1, #list do f.rows[i]:SetWidth(width - 12 - right) end
@@ -389,6 +405,55 @@ local function fill(f, list, grouped)
 	end
 end
 
+local function startSizing(f, point)
+	ns.HideOverlay()
+	f.sizing = point
+	f:StartSizing(point)
+end
+
+local function stopSizing(f)
+	local point = f.sizing
+	if not point then return end
+	f:StopMovingOrSizing()
+	f.sizing = nil
+	local opt = MultiCraftCooldownsDB.opt
+	-- the bottom edge only changes the height
+	if point == "BOTTOMRIGHT" then opt.width = math.floor(f:GetWidth() + 0.5) end
+	opt.height = math.floor(f:GetHeight() + 0.5)
+	ns.Refresh()
+end
+
+-- Drag the corner (width and height) or the bottom edge (height); double click: automatic size.
+local function makeResizable(f)
+	f.resizable = true
+	f:SetResizable(true)
+	local function handle(point)
+		local h = CreateFrame("Button", nil, f)
+		h:SetScript("OnMouseDown", function(_, which) if which == "LeftButton" then startSizing(f, point) end end)
+		h:SetScript("OnMouseUp", function() stopSizing(f) end)
+		h:SetScript("OnDoubleClick", function()
+			local opt = MultiCraftCooldownsDB.opt
+			opt.width, opt.height = nil, nil
+			ns.Refresh()
+		end)
+		return h
+	end
+	local edge = handle("BOTTOM")
+	edge:SetPoint("BOTTOMLEFT", 0, 0)
+	edge:SetPoint("BOTTOMRIGHT", -16, 0)
+	edge:SetHeight(7)
+	local grip = handle("BOTTOMRIGHT")
+	grip:SetSize(16, 16)
+	grip:SetPoint("BOTTOMRIGHT", -1, 1)
+	grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+	grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+	grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+	f.edge, f.grip = edge, grip
+	f:HookScript("OnSizeChanged", function() if f.sizing then ns.Refresh() end end)
+	-- closed with Escape while dragging
+	f:HookScript("OnHide", function() stopSizing(f) end)
+end
+
 local function setSort(mode)
 	MultiCraftCooldownsDB.opt.sort = mode
 	ns.Refresh()
@@ -396,6 +461,7 @@ end
 
 local function buildMain()
 	main = window("MultiCraftCooldownsFrame", 400, 140)
+	makeResizable(main)
 	main.sortLabel = main:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	main.sortLabel:SetPoint("BOTTOMLEFT", 14, 16)
 	main.sortLabel:SetText(L.sortBy)
@@ -404,7 +470,7 @@ local function buildMain()
 	main.sortTime = button(main, 60, L.sortTime, function() setSort("time") end)
 	main.sortTime:SetPoint("LEFT", main.sortChar, "RIGHT", -1, 0)
 	local o = button(main, 90, L.options, function() ns.OpenOptions() end)
-	o:SetPoint("BOTTOMRIGHT", -10, 9)
+	o:SetPoint("BOTTOMRIGHT", -18, 9)
 	main.logoutButton = button(main, 86, L.logout)
 	main.logoutButton:SetPoint("RIGHT", main.close, "LEFT", -6, 0)
 	main.logoutButton:SetScript("OnEnter", placeLogout)

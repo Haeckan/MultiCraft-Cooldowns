@@ -28,6 +28,7 @@ BEFEHLE
 FENSTER
 Rechtsklick irgendwo im Fenster (auch auf einem Eintrag) schliesst es. Shift + Rechtsklick auf einen Eintrag
 verfolgt ihn nicht mehr.
+Größe ändern: an der Ecke unten rechts oder an der Unterkante ziehen. Doppelklick dort: wieder automatisch.
 
 HERSTELLEN PER KLICK
 Linksklick auf einen bereiten Eintrag des eingeloggten Chars. Ist das Berufsfenster zu,
