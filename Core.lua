@@ -394,6 +394,10 @@ function ns.List()
 		end
 	end
 	table.sort(list, function(a, b)
+		-- ready cooldowns of the logged in character always come first
+		local aOwn = a.charKey == ns.charKey and a.remaining <= 0
+		local bOwn = b.charKey == ns.charKey and b.remaining <= 0
+		if aOwn ~= bOwn then return aOwn end
 		if MultiCraftCooldownsDB.opt.sort == "char" and a.charKey ~= b.charKey then
 			if a.partner ~= b.partner then return b.partner end
 			return a.charKey < b.charKey

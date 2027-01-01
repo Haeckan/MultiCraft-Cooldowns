@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.3
+- The overview always lists the ready cooldowns of the current character first, in both sort modes.
+
 ## 1.4.2
 - Release packaging reworked: the zip is now built with the BigWigs packager. It contains only the addon (no readme, tests or workflow files) and now includes the license and this changelog.
 - The addon version comes from the git tag; beta/alpha tags are published as beta/alpha, also on CurseForge.

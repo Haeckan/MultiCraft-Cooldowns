@@ -309,4 +309,16 @@ fm:Show() rr.scripts.OnClick(rr, "RightButton")
 check(not fm.shown, "right click on a row closes the window")
 fm:Show() fm.scripts.OnMouseUp(fm, "LeftButton")
 check(fm.shown, "left click does not close")
+-- own ready cooldowns come first in both sort modes
+local db = x.env.MultiCraftCooldownsDB
+-- a char of the same account that sorts before the own one by name and by key
+db.chars["Aaa-PvE"] = { name = "Aaa", realm = "PvE", owner = db.accountID, removed = {}, updated = 1,
+	cds = { s1 = { readyAt = 0, duration = 0, spells = { [1] = true } } } }
+for _, mode in ipairs({ "char", "time" }) do
+	db.opt.sort = mode
+	for _, cd in pairs(db.chars[x.ns.charKey].cds) do cd.readyAt = 0 end
+	check(x.ns.List()[1].charKey == x.ns.charKey, "own ready cooldown first, sorted by " .. mode)
+	for _, cd in pairs(db.chars[x.ns.charKey].cds) do cd.readyAt = math.floor(clock) + 5000 end
+	check(x.ns.List()[1].charKey == "Aaa-PvE", "own running cooldown not pinned, sorted by " .. mode)
+end
 print("failures: " .. fails)
