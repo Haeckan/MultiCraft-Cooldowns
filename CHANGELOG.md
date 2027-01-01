@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0
+- New flat look for the overview and popup windows: two-line rows with larger icons, progress filling the whole row.
+- Ready cooldowns of the current character are highlighted in gold and grouped at the top.
+- Characters of the second account carry a badge.
+- New options: window opacity and window scale (sliders).
+- The overview can be resized by dragging its bottom right corner or bottom edge (double click: automatic size).
+- Lower rows, so more cooldowns fit into the window.
+
 ## 1.4.4
 - Log out button at the top right of the overview window, next to the close button.
 

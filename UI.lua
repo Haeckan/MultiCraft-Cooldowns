@@ -1,48 +1,104 @@
 local _, ns = ...
 local L = ns.L
 
-local ROW = 20
+local ROW, GAP, SECTION = 32, 3, 16
+local WHITE = "Interface\\Buttons\\WHITE8X8"
+local FLAT = { bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 }
 local main, alert
 local hidden = {}
+
+-- Only the backgrounds get transparent; texts, icons and progress stay fully visible.
+local function alpha() return MultiCraftCooldownsDB.opt.alpha end
+
+local function paintRow(row) row:SetBackdropColor(0.10, 0.11, 0.14, alpha()) end
+
+function ns.ApplyScale()
+	ns.HideOverlay()
+	local windows = {}
+	windows[#windows + 1] = main
+	windows[#windows + 1] = alert
+	for _, f in ipairs(windows) do f:SetScale(MultiCraftCooldownsDB.opt.scale) end
+	-- the maximum height depends on the scale
+	ns.Refresh()
+end
+
+function ns.ApplyAlpha()
+	local windows = {}
+	windows[#windows + 1] = main
+	windows[#windows + 1] = alert
+	for _, f in ipairs(windows) do
+		f:SetBackdropColor(0.07, 0.08, 0.10, alpha())
+		for _, row in ipairs(f.rows) do paintRow(row) end
+	end
+end
+
+local function button(parent, width, text, onClick)
+	local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	b:SetSize(width, 24)
+	b:SetBackdrop(FLAT)
+	b:SetBackdropColor(0.11, 0.12, 0.16, 1)
+	b:SetBackdropBorderColor(0.23, 0.25, 0.31, 1)
+	b:SetHighlightTexture(WHITE, "ADD")
+	b:GetHighlightTexture():SetAlpha(0.08)
+	b.label = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	b.label:SetPoint("CENTER")
+	b.label:SetText(text or "")
+	b:SetScript("OnClick", onClick)
+	return b
+end
+
+local function line(f, point, y)
+	local t = f:CreateTexture(nil, "ARTWORK")
+	t:SetColorTexture(0.15, 0.17, 0.21, 1)
+	t:SetHeight(1)
+	t:SetPoint(point .. "LEFT", 1, y)
+	t:SetPoint(point .. "RIGHT", -1, y)
+end
 
 local function window(name, width, height)
 	local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
 	f:SetSize(width, height)
 	f:SetPoint("CENTER")
+	f:SetScale(MultiCraftCooldownsDB.opt.scale)
 	f:SetFrameStrata("HIGH")
 	f:SetToplevel(true)
 	f:SetClampedToScreen(true)
-	f:SetBackdrop({
-		bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-		edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 },
-	})
-	f:SetBackdropColor(0.05, 0.05, 0.07, 0.95)
+	f:SetBackdrop(FLAT)
+	f:SetBackdropColor(0.07, 0.08, 0.10, alpha())
+	f:SetBackdropBorderColor(0.17, 0.19, 0.24, 1)
 	f:SetMovable(true)
 	f:EnableMouse(true)
 	f:RegisterForDrag("LeftButton")
 	f:SetScript("OnDragStart", function(self) ns.HideOverlay() self:StartMoving() end)
 	f:SetScript("OnDragStop", f.StopMovingOrSizing)
 	f:SetScript("OnMouseUp", function(self, button) if button == "RightButton" then self:Hide() end end)
-	f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-	f.title:SetPoint("TOPLEFT", 12, -10)
-	local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-	close:SetPoint("TOPRIGHT", -2, -2)
-	f.close = close
+	f.title = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	f.title:SetPoint("TOPLEFT", 14, -13)
+	f.pill = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	f.pill:SetPoint("LEFT", f.title, "RIGHT", 16, 0)
+	f.pillBack = f:CreateTexture(nil, "ARTWORK")
+	f.pillBack:SetColorTexture(0.08, 0.21, 0.12, 1)
+	f.pillBack:SetPoint("TOPLEFT", f.pill, "TOPLEFT", -6, 4)
+	f.pillBack:SetPoint("BOTTOMRIGHT", f.pill, "BOTTOMRIGHT", 6, -4)
+	f.pillBack:Hide()
+	f.close = button(f, 24, "X", function() f:Hide() end)
+	f.close:SetPoint("TOPRIGHT", -8, -8)
+	line(f, "TOP", -40)
+	line(f, "BOTTOM", 42)
 	f:Hide()
 	tinsert(UISpecialFrames, name)
 
 	local scroll = CreateFrame("ScrollFrame", name .. "Scroll", f, "UIPanelScrollFrameTemplate")
-	scroll:SetPoint("TOPLEFT", 10, -36)
-	scroll:SetPoint("BOTTOMRIGHT", -30, 38)
+	scroll:SetPoint("TOPLEFT", 12, -48)
+	scroll:SetPoint("BOTTOMRIGHT", -12, 50)
 	scroll:EnableMouse(true)
 	scroll:SetScript("OnMouseUp", function(_, button) if button == "RightButton" then f:Hide() end end)
 	local child = CreateFrame("Frame", nil, scroll)
 	child:EnableMouse(true)
 	child:SetScript("OnMouseUp", function(_, button) if button == "RightButton" then f:Hide() end end)
-	child:SetSize(width - 42, 1)
+	child:SetSize(width - 24, 1)
 	scroll:SetScrollChild(child)
-	f.scroll, f.child, f.rows = scroll, child, {}
+	f.scroll, f.child, f.rows, f.sections = scroll, child, {}, {}
 	f.minWidth = width
 	scroll:HookScript("OnVerticalScroll", function() ns.HideOverlay() end)
 	f:HookScript("OnHide", function() ns.HideOverlay() end)
@@ -101,8 +157,8 @@ local function placeLogout(anchor)
 		logoutOverlay:SetAttribute("useOnKeyDown", false)
 		logoutOverlay:SetAttribute("type1", "macro")
 		logoutOverlay:SetAttribute("macrotext1", "/logout")
-		logoutOverlay:SetHighlightTexture("Interface\\Buttons\\UI-Panel-Button-Highlight", "ADD")
-		logoutOverlay:GetHighlightTexture():SetTexCoord(0, 0.625, 0, 0.6875)
+		logoutOverlay:SetHighlightTexture(WHITE, "ADD")
+		logoutOverlay:GetHighlightTexture():SetAlpha(0.08)
 		logoutOverlay:SetScript("OnLeave", function(self)
 			if not InCombatLockdown() then self:Hide() end
 		end)
@@ -170,37 +226,46 @@ local function placeOverlay(row)
 end
 
 local function createRow(f, i)
-	local row = CreateFrame("Button", nil, f.child)
+	local row = CreateFrame("Button", nil, f.child, "BackdropTemplate")
 	row.window = f
 	row:RegisterForClicks("RightButtonUp")
 	row:SetScript("OnClick", function(self)
 		if IsShiftKeyDown() and self.entry then ns.Remove(self.entry.charKey, self.entry.key) else f:Hide() end
 	end)
 	row:SetHeight(ROW)
-	row:SetPoint("TOPLEFT", 0, -(i - 1) * ROW)
+	row:SetBackdrop(FLAT)
+	paintRow(row)
 	local bar = CreateFrame("StatusBar", nil, row)
-	bar:SetPoint("TOPLEFT", 0, -1)
-	bar:SetPoint("BOTTOMRIGHT", 0, 1)
-	bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+	bar:SetPoint("TOPLEFT", 1, -1)
+	bar:SetPoint("BOTTOMRIGHT", -1, 1)
+	bar:SetStatusBarTexture(WHITE)
 	bar:SetMinMaxValues(0, 1)
-	local back = bar:CreateTexture(nil, "BACKGROUND")
-	back:SetAllPoints()
-	back:SetColorTexture(1, 1, 1, 0.06)
 	row.bar = bar
 	-- icon and texts belong to the bar so they are drawn above it
 	row.icon = bar:CreateTexture(nil, "OVERLAY")
-	row.icon:SetSize(16, 16)
-	row.icon:SetPoint("LEFT", row, "LEFT", 2, 0)
-	row.char = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	row.char:SetPoint("LEFT", row, "LEFT", 22, 0)
-	row.char:SetJustifyH("LEFT")
-	row.char:SetWordWrap(false)
-	row.name = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	row.icon:SetSize(22, 22)
+	row.icon:SetPoint("LEFT", row, "LEFT", 6, 0)
+	row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	row.name = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	row.name:SetPoint("TOPLEFT", row, "TOPLEFT", 36, -4)
 	row.name:SetJustifyH("LEFT")
 	row.name:SetWordWrap(false)
-	row.time = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	row.time:SetPoint("RIGHT", row, "RIGHT", -4, 0)
-	row.time:SetWidth(64)
+	row.char = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	row.char:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 36, 4)
+	row.char:SetJustifyH("LEFT")
+	row.char:SetWordWrap(false)
+	-- marks characters of the second account
+	row.badge = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	row.badge:SetPoint("LEFT", row.char, "RIGHT", 12, 0)
+	row.badge:SetTextColor(0.14, 0.09, 0)
+	row.badge:SetShadowOffset(0, 0)
+	row.badgeBack = bar:CreateTexture(nil, "ARTWORK")
+	row.badgeBack:SetColorTexture(0.94, 0.71, 0.30, 1)
+	row.badgeBack:SetPoint("TOPLEFT", row.badge, "TOPLEFT", -4, 1)
+	row.badgeBack:SetPoint("BOTTOMRIGHT", row.badge, "BOTTOMRIGHT", 4, -1)
+	row.time = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	row.time:SetPoint("RIGHT", row, "RIGHT", -10, 0)
+	row.time:SetWidth(76)
 	row.time:SetJustifyH("RIGHT")
 	row.profit = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	row.profit:SetPoint("RIGHT", row.time, "LEFT", -8, 0)
@@ -216,53 +281,121 @@ local function createRow(f, i)
 	return row
 end
 
+-- ready on the logged in character: gold, ready elsewhere: green, running: blue
+local function colorRow(row, e)
+	if e.remaining > 0 then
+		row.time:SetText("|cffb7d2ff" .. ns.FormatTime(e.remaining) .. "|r")
+		row.bar:SetStatusBarColor(0.29, 0.53, 0.91, 0.34)
+		row.bar:SetValue(1 - e.remaining / ns.Total(e.cd, e.remaining))
+		row:SetBackdropBorderColor(0.15, 0.17, 0.21, 1)
+		return
+	end
+	row.bar:SetValue(1)
+	if e.charKey == ns.charKey then
+		row.time:SetText("|cffffe08a" .. L.ready .. "|r")
+		row.bar:SetStatusBarColor(0.84, 0.63, 0.12, 0.50)
+		row:SetBackdropBorderColor(1, 0.82, 0.34, 1)
+	else
+		row.time:SetText("|cff7ff0a8" .. L.ready .. "|r")
+		row.bar:SetStatusBarColor(0.18, 0.63, 0.35, 0.38)
+		row:SetBackdropBorderColor(0.16, 0.35, 0.23, 1)
+	end
+end
+
+local function section(f, i, text, y, r, g, b)
+	local fs = f.sections[i]
+	if not fs then
+		fs = f.child:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+		f.sections[i] = fs
+	end
+	fs:ClearAllPoints()
+	fs:SetPoint("TOPLEFT", 4, -y - 3)
+	fs:SetTextColor(r, g, b)
+	fs:SetText(text)
+	fs:Show()
+end
+
 -- Fills the rows and fits the window to its content.
-local function fill(f, list)
-	local charWidth, nameWidth, profitWidth = 60, 80, 0
+local function fill(f, list, grouped)
+	-- the list starts with the ready cooldowns of this character, see ns.List
+	local own = 0
+	if grouped then
+		for _, e in ipairs(list) do
+			if e.charKey ~= ns.charKey or e.remaining > 0 then break end
+			own = own + 1
+		end
+	end
+	local textWidth, profitWidth, y, sections = 120, 0, 0, 0
 	for i, e in ipairs(list) do
+		if own > 0 and (i == 1 or i == own + 1) then
+			if i > 1 then y = y + 6 end
+			sections = sections + 1
+			if i == 1 then
+				section(f, sections, L.secOwn, y, 1, 0.82, 0.34)
+			else
+				section(f, sections, L.secOther, y, 0.63, 0.65, 0.72)
+			end
+			y = y + SECTION
+		end
 		local row = f.rows[i] or createRow(f, i)
 		row.entry = e.charKey and e or nil
+		row:ClearAllPoints()
+		row:SetPoint("TOPLEFT", 0, -y)
+		y = y + ROW + GAP
+		paintRow(row)
 		row.icon:SetTexture(ns.CdIcon(e.key, e.cd))
 		row.char:SetWidth(0)
-		row.char:SetText(colored(e.char) .. (e.partner and (" |cff888888" .. L.partnerTag .. "|r") or ""))
+		row.char:SetText(colored(e.char))
+		row.badge:SetText(e.partner and L.partnerTag or "")
+		row.badgeBack:SetShown(e.partner)
 		row.name:SetWidth(0)
 		row.name:SetText(ns.CdName(e.key, e.cd))
 		row.profit:SetWidth(0)
 		row.profit:SetText(ns.ProfitText(e.cd))
 		profitWidth = math.max(profitWidth, math.ceil(row.profit:GetStringWidth()))
-		charWidth = math.max(charWidth, math.ceil(row.char:GetStringWidth()))
-		nameWidth = math.max(nameWidth, math.ceil(row.name:GetStringWidth()))
-		if e.remaining <= 0 then
-			row.time:SetText("|cff33ff33" .. L.ready .. "|r")
-			row.bar:SetStatusBarColor(0.1, 0.6, 0.15, 0.7)
-			row.bar:SetValue(1)
-		else
-			row.time:SetText(ns.FormatTime(e.remaining))
-			row.bar:SetStatusBarColor(0.15, 0.35, 0.7, 0.7)
-			row.bar:SetValue(1 - e.remaining / ns.Total(e.cd, e.remaining))
-		end
+		local charWidth = math.ceil(row.char:GetStringWidth())
+		if e.partner then charWidth = charWidth + 16 + math.ceil(row.badge:GetStringWidth()) end
+		textWidth = math.max(textWidth, charWidth, math.ceil(row.name:GetStringWidth()))
+		colorRow(row, e)
 		row:Show()
 	end
 	for i = #list + 1, #f.rows do f.rows[i]:Hide() end
+	for i = sections + 1, #f.sections do f.sections[i]:Hide() end
 
-	local width = math.max(f.minWidth, 22 + charWidth + 10 + nameWidth + (profitWidth > 0 and profitWidth + 8 or 0) + 70 + 42)
+	local opt = MultiCraftCooldownsDB.opt
+	local content = #list > 0 and y - GAP or 40
+	local maxHeight = math.floor(UIParent:GetHeight() * 0.75 / opt.scale)
+	-- never higher than the content, so no empty space appears when entries go away
+	local natural = math.min(content + 98, maxHeight)
+	local minHeight = math.min(98 + ROW, natural)
+	local height = natural
+	if f.resizable and opt.height then height = math.max(minHeight, math.min(opt.height, natural)) end
+	if f.sizing then height = f:GetHeight() end
+	local scrolling = content + 98 > height
+	local right = scrolling and 32 or 12
+
+	local width = math.max(f.minWidth, 36 + textWidth + (profitWidth > 0 and profitWidth + 16 or 0) + 86 + 12 + right)
 	if #list == 0 then width = math.max(width, math.ceil(f.empty:GetStringWidth()) + 60) end
-	-- the title must not run into the logout button
-	if f.logoutButton then width = math.max(width, math.ceil(f.title:GetStringWidth()) + 140) end
-	local content = math.max(#list * ROW, #list == 0 and 40 or 1)
-	local maxHeight = math.floor(UIParent:GetHeight() * 0.75)
-	local height = math.min(content + 78, maxHeight)
-	f:SetSize(width, height)
-	f.child:SetSize(width - 42, content)
-	for i = 1, #list do
-		local row = f.rows[i]
-		row:SetWidth(width - 42)
-		row.char:SetWidth(charWidth)
-		row.name:ClearAllPoints()
-		row.name:SetPoint("LEFT", row, "LEFT", 22 + charWidth + 10, 0)
-		row.name:SetWidth(nameWidth)
+	-- title and counter must not run into the buttons at the top right
+	local header = math.ceil(f.title:GetStringWidth()) + 14 + (f.logoutButton and 140 or 48)
+	if f.pillBack:IsShown() then header = header + math.ceil(f.pill:GetStringWidth()) + 22 end
+	width = math.max(width, header)
+
+	if f.resizable then
+		if f.SetResizeBounds then
+			f:SetResizeBounds(width, minHeight, math.max(width, UIParent:GetWidth()), natural)
+		end
+		width = math.max(width, opt.width or 0)
 	end
-	if f.scroll.ScrollBar then f.scroll.ScrollBar:SetShown(content + 78 > maxHeight) end
+	if f.sizing then
+		width = f:GetWidth()
+	else
+		f:SetSize(width, height)
+	end
+	f.child:SetSize(width - 12 - right, content)
+	f.scroll:SetPoint("BOTTOMRIGHT", -right, 50)
+	for i = 1, #list do f.rows[i]:SetWidth(width - 12 - right) end
+	if f.scroll.ScrollBar then f.scroll.ScrollBar:SetShown(scrolling) end
 	f.empty:SetText(#list == 0 and L.empty or "")
 
 	-- the list may have been re-sorted under the mouse
@@ -272,26 +405,74 @@ local function fill(f, list)
 	end
 end
 
-local function button(parent, width, text, onClick)
-	local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-	b:SetSize(width, 22)
-	b:SetText(text)
-	b:SetScript("OnClick", onClick)
-	return b
+local function startSizing(f, point)
+	ns.HideOverlay()
+	f.sizing = point
+	f:StartSizing(point)
+end
+
+local function stopSizing(f)
+	local point = f.sizing
+	if not point then return end
+	f:StopMovingOrSizing()
+	f.sizing = nil
+	local opt = MultiCraftCooldownsDB.opt
+	-- the bottom edge only changes the height
+	if point == "BOTTOMRIGHT" then opt.width = math.floor(f:GetWidth() + 0.5) end
+	opt.height = math.floor(f:GetHeight() + 0.5)
+	ns.Refresh()
+end
+
+-- Drag the corner (width and height) or the bottom edge (height); double click: automatic size.
+local function makeResizable(f)
+	f.resizable = true
+	f:SetResizable(true)
+	local function handle(point)
+		local h = CreateFrame("Button", nil, f)
+		h:SetScript("OnMouseDown", function(_, which) if which == "LeftButton" then startSizing(f, point) end end)
+		h:SetScript("OnMouseUp", function() stopSizing(f) end)
+		h:SetScript("OnDoubleClick", function()
+			local opt = MultiCraftCooldownsDB.opt
+			opt.width, opt.height = nil, nil
+			ns.Refresh()
+		end)
+		return h
+	end
+	local edge = handle("BOTTOM")
+	edge:SetPoint("BOTTOMLEFT", 0, 0)
+	edge:SetPoint("BOTTOMRIGHT", -16, 0)
+	edge:SetHeight(7)
+	local grip = handle("BOTTOMRIGHT")
+	grip:SetSize(16, 16)
+	grip:SetPoint("BOTTOMRIGHT", -1, 1)
+	grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+	grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+	grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+	f.edge, f.grip = edge, grip
+	f:HookScript("OnSizeChanged", function() if f.sizing then ns.Refresh() end end)
+	-- closed with Escape while dragging
+	f:HookScript("OnHide", function() stopSizing(f) end)
+end
+
+local function setSort(mode)
+	MultiCraftCooldownsDB.opt.sort = mode
+	ns.Refresh()
 end
 
 local function buildMain()
-	main = window("MultiCraftCooldownsFrame", 380, 120)
-	main.sortButton = button(main, 160, "", function()
-		local opt = MultiCraftCooldownsDB.opt
-		opt.sort = opt.sort == "char" and "time" or "char"
-		ns.Refresh()
-	end)
-	main.sortButton:SetPoint("BOTTOMLEFT", 10, 10)
-	local o = button(main, 100, L.options, function() ns.OpenOptions() end)
-	o:SetPoint("BOTTOMRIGHT", -10, 10)
-	main.logoutButton = button(main, 90, L.logout)
-	main.logoutButton:SetPoint("RIGHT", main.close, "LEFT", -2, 0)
+	main = window("MultiCraftCooldownsFrame", 400, 140)
+	makeResizable(main)
+	main.sortLabel = main:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+	main.sortLabel:SetPoint("BOTTOMLEFT", 14, 16)
+	main.sortLabel:SetText(L.sortBy)
+	main.sortChar = button(main, 80, L.sortChar, function() setSort("char") end)
+	main.sortChar:SetPoint("LEFT", main.sortLabel, "RIGHT", 10, 0)
+	main.sortTime = button(main, 60, L.sortTime, function() setSort("time") end)
+	main.sortTime:SetPoint("LEFT", main.sortChar, "RIGHT", -1, 0)
+	local o = button(main, 90, L.options, function() ns.OpenOptions() end)
+	o:SetPoint("BOTTOMRIGHT", -18, 9)
+	main.logoutButton = button(main, 86, L.logout)
+	main.logoutButton:SetPoint("RIGHT", main.close, "LEFT", -6, 0)
 	main.logoutButton:SetScript("OnEnter", placeLogout)
 end
 
@@ -319,11 +500,20 @@ function ns.Refresh()
 		MultiCraftCooldownsDB.opt.sort = saved
 		local ready = summary()
 		local value = ns.ReadyValue()
-		main.title:SetText((main.loginMode and L.login or L.title) .. "  |cff33ff33" .. L.nReady:format(ready)
+		main.title:SetText(main.loginMode and L.login or L.title)
+		main.pill:SetText("|cff6ee79a" .. L.nReady:format(ready)
 			.. (value and (" (~" .. ns.Money(value, true) .. ")") or "") .. "|r")
-		main.sortButton:SetText(saved == "char" and L.byChar or L.byTime)
-		main.sortButton:SetShown(not main.loginMode)
-		fill(main, list)
+		main.pillBack:Show()
+		main.sortLabel:SetShown(not main.loginMode)
+		for mode, b in pairs({ char = main.sortChar, time = main.sortTime }) do
+			b:SetShown(not main.loginMode)
+			if saved == mode then
+				b:SetBackdropColor(0.20, 0.23, 0.30, 1)
+			else
+				b:SetBackdropColor(0.11, 0.12, 0.16, 1)
+			end
+		end
+		fill(main, list, true)
 	end
 	if minimapButton then
 		local ready = summary()
@@ -346,12 +536,12 @@ end
 
 function ns.ShowAlert(list)
 	if not alert then
-		alert = window("MultiCraftCooldownsAlert", 320, 100)
+		alert = window("MultiCraftCooldownsAlert", 320, 140)
 		alert:ClearAllPoints()
 		alert:SetPoint("TOP", 0, -140)
 		alert.list = {}
 		local b = button(alert, 100, L.open, function() alert:Hide() showMain(false) end)
-		b:SetPoint("BOTTOMRIGHT", -10, 10)
+		b:SetPoint("BOTTOMRIGHT", -10, 9)
 		alert:HookScript("OnHide", function()
 			if not ns.hidingForCombat then wipe(alert.list) end
 		end)
