@@ -309,4 +309,13 @@ fm:Show() rr.scripts.OnClick(rr, "RightButton")
 check(not fm.shown, "right click on a row closes the window")
 fm:Show() fm.scripts.OnMouseUp(fm, "LeftButton")
 check(fm.shown, "left click does not close")
+-- own ready cooldowns come first in both sort modes
+for _, mode in ipairs({ "char", "time" }) do
+	x.env.MultiCraftCooldownsDB.opt.sort = mode
+	for _, ch in pairs(x.env.MultiCraftCooldownsDB.chars) do for _, cd in pairs(ch.cds) do cd.readyAt = 0 end end
+	local first = x.ns.List()[1]
+	check(first.charKey == x.ns.charKey, "own ready cooldown first, sorted by " .. mode)
+	for _, cd in pairs(x.env.MultiCraftCooldownsDB.chars[x.ns.charKey].cds) do cd.readyAt = math.floor(clock) + 5000 end
+	check(x.ns.List()[1].charKey ~= x.ns.charKey, "own running cooldown not pinned, sorted by " .. mode)
+end
 print("failures: " .. fails)
