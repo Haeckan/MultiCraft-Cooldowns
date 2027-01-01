@@ -52,6 +52,37 @@ local function cycle(parent, y, key, values, label)
 	refreshers[#refreshers + 1] = function() b:SetText(label(MultiCraftCooldownsDB.opt[key])) end
 end
 
+-- Built from plain textures, so it does not depend on a slider template of the client.
+local function alphaSlider(parent, y)
+	local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	fs:SetPoint("TOPLEFT", 20, y)
+	local s = CreateFrame("Slider", nil, parent, "BackdropTemplate")
+	s:SetOrientation("HORIZONTAL")
+	s:SetSize(300, 17)
+	s:SetPoint("TOPLEFT", 20, y - 18)
+	s:SetBackdrop({
+		bgFile = "Interface\\Buttons\\UI-SliderBar-Background",
+		edgeFile = "Interface\\Buttons\\UI-SliderBar-Border",
+		tile = true, tileSize = 8, edgeSize = 8, insets = { left = 3, right = 3, top = 6, bottom = 6 },
+	})
+	s:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+	s:SetMinMaxValues(20, 100)
+	s:SetValueStep(5)
+	s:SetObeyStepOnDrag(true)
+	s:SetScript("OnValueChanged", function(_, value)
+		value = math.floor(value / 5 + 0.5) * 5
+		MultiCraftCooldownsDB.opt.alpha = value / 100
+		fs:SetText(L.oAlpha:format(value))
+		ns.ApplyAlpha()
+	end)
+	parent.alphaSlider = s
+	refreshers[#refreshers + 1] = function()
+		local value = math.floor(MultiCraftCooldownsDB.opt.alpha * 100 + 0.5)
+		fs:SetText(L.oAlpha:format(value))
+		s:SetValue(value)
+	end
+end
+
 local function buildGeneral()
 	local p = CreateFrame("Frame")
 	header(p, "MultiCraft Cooldowns")
@@ -67,6 +98,8 @@ local function buildGeneral()
 		return L.oAutoHide:format(v == 0 and L.never or L.afterSec:format(v))
 	end)
 	cycle(p, -326, "lang", { "auto", "de", "en" }, function(v) return L.oLang:format(v) end)
+	alphaSlider(p, -364)
+	ns.generalOptions = p
 	p:SetScript("OnShow", refresh)
 	return p
 end

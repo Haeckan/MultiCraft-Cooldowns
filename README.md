@@ -20,6 +20,7 @@ Tracks the crafting cooldowns of all your characters on both WoW accounts, tells
 
 - Profit per craft and per hour from Auctionator prices (sale after 5% cut minus reagents)
 - Right click closes the window
+- Adjustable window opacity, badge for characters of the second account
 
 ## Installation
 

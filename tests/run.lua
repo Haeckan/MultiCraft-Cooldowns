@@ -329,4 +329,9 @@ local lo = x.frames.MultiCraftCooldownsLogoutButton
 check(lo and lo.shown and lo.attr.type1 == "macro" and lo.attr.macrotext1 == "/logout", "log out button uses a secure /logout")
 x.frames.MultiCraftCooldownsFrame:Hide()
 check(not lo.shown, "log out button hidden with the window")
+-- window opacity
+a.ns.InitOptions()
+local slider = a.ns.generalOptions.alphaSlider
+slider.scripts.OnValueChanged(slider, 52)
+check(a.env.MultiCraftCooldownsDB.opt.alpha == 0.5, "opacity slider saves in steps of 5")
 print("failures: " .. fails)
