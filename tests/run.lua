@@ -28,7 +28,7 @@ local function widget()
 		SetScript = function(s, n, f) s.scripts[n] = f end, HookScript = function(s, n, f) local old = s.scripts[n] s.scripts[n] = old and function(...) old(...) f(...) end or f end, IsMouseOver = function() return false end, SetText = function(s, t) s.text = t end, GetText = function(s) return s.text end,
 		GetWidth = function() return 140 end, GetHeight = function() return 800 end, GetStringWidth = function() return 90 end, GetStringHeight = function() return 40 end, GetEffectiveScale = function() return 1 end,
 		GetLeft = function() return 10 end, GetBottom = function() return 10 end, IsEnabled = function() return true end, SetAttribute = function(s, k, v) s.attr = s.attr or {} s.attr[k] = v end, GetCenter = function() return 0, 0 end, GetID = function() return 1 end,
-		CreateFontString = function() return widget() end, CreateTexture = function() return widget() end,
+		CreateFontString = function() return widget() end, CreateTexture = function() return widget() end, GetHighlightTexture = function() return widget() end,
 	}
 	return setmetatable(w, { __index = function(_, k) if m[k] then return m[k] end if type(k) == "string" and k:match("^%u") then return function() end end end })
 end
@@ -321,4 +321,12 @@ for _, mode in ipairs({ "char", "time" }) do
 	for _, cd in pairs(db.chars[x.ns.charKey].cds) do cd.readyAt = math.floor(clock) + 5000 end
 	check(x.ns.List()[1].charKey == "Aaa-PvE", "own running cooldown not pinned, sorted by " .. mode)
 end
+-- log out button
+x.ns.ShowLogin()
+local lb = x.frames.MultiCraftCooldownsFrame.logoutButton
+lb.scripts.OnEnter(lb)
+local lo = x.frames.MultiCraftCooldownsLogoutButton
+check(lo and lo.shown and lo.attr.type1 == "macro" and lo.attr.macrotext1 == "/logout", "log out button uses a secure /logout")
+x.frames.MultiCraftCooldownsFrame:Hide()
+check(not lo.shown, "log out button hidden with the window")
 print("failures: " .. fails)

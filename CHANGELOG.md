@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.4
+- Log out button at the top right of the overview window, next to the close button.
+
 ## 1.4.3
 - The overview always lists the ready cooldowns of the current character first, in both sort modes.
 
