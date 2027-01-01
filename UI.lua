@@ -12,6 +12,16 @@ local function alpha() return MultiCraftCooldownsDB.opt.alpha end
 
 local function paintRow(row) row:SetBackdropColor(0.10, 0.11, 0.14, alpha()) end
 
+function ns.ApplyScale()
+	ns.HideOverlay()
+	local windows = {}
+	windows[#windows + 1] = main
+	windows[#windows + 1] = alert
+	for _, f in ipairs(windows) do f:SetScale(MultiCraftCooldownsDB.opt.scale) end
+	-- the maximum height depends on the scale
+	ns.Refresh()
+end
+
 function ns.ApplyAlpha()
 	local windows = {}
 	windows[#windows + 1] = main
@@ -49,6 +59,7 @@ local function window(name, width, height)
 	local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
 	f:SetSize(width, height)
 	f:SetPoint("CENTER")
+	f:SetScale(MultiCraftCooldownsDB.opt.scale)
 	f:SetFrameStrata("HIGH")
 	f:SetToplevel(true)
 	f:SetClampedToScreen(true)
@@ -352,7 +363,7 @@ local function fill(f, list, grouped)
 	for i = sections + 1, #f.sections do f.sections[i]:Hide() end
 
 	local content = #list > 0 and y - GAP or 40
-	local maxHeight = math.floor(UIParent:GetHeight() * 0.75)
+	local maxHeight = math.floor(UIParent:GetHeight() * 0.75 / MultiCraftCooldownsDB.opt.scale)
 	local height = math.min(content + 98, maxHeight)
 	local scrolling = content + 98 > maxHeight
 	local right = scrolling and 32 or 12

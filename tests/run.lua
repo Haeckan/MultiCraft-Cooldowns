@@ -334,4 +334,7 @@ a.ns.InitOptions()
 local slider = a.ns.generalOptions.alphaSlider
 slider.scripts.OnValueChanged(slider, 52)
 check(a.env.MultiCraftCooldownsDB.opt.alpha == 0.5, "opacity slider saves in steps of 5")
+local scale = a.ns.generalOptions.scaleSlider
+scale.scripts.OnValueChanged(scale, 123)
+check(a.env.MultiCraftCooldownsDB.opt.scale == 1.25, "scale slider saves in steps of 5")
 print("failures: " .. fails)

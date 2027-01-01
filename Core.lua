@@ -11,7 +11,7 @@ local pending = {}
 local defaults = {
 	login = true, popup = true, chat = true, sound = true, noInstance = false, minimap = true,
 	minimapAngle = 215, short = false, autoHide = 0, lang = "auto", sort = "char", sync = true, level = 2, profit = true,
-	alpha = 0.95,
+	alpha = 0.95, scale = 1,
 }
 
 local function now() return GetServerTime() end

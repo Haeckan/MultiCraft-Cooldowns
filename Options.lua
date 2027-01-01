@@ -53,7 +53,8 @@ local function cycle(parent, y, key, values, label)
 end
 
 -- Built from plain textures, so it does not depend on a slider template of the client.
-local function alphaSlider(parent, y)
+-- The option is stored as a factor, the slider works in percent.
+local function percentSlider(parent, y, key, min, max, label, apply)
 	local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	fs:SetPoint("TOPLEFT", 20, y)
 	local s = CreateFrame("Slider", nil, parent, "BackdropTemplate")
@@ -66,21 +67,21 @@ local function alphaSlider(parent, y)
 		tile = true, tileSize = 8, edgeSize = 8, insets = { left = 3, right = 3, top = 6, bottom = 6 },
 	})
 	s:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
-	s:SetMinMaxValues(20, 100)
+	s:SetMinMaxValues(min, max)
 	s:SetValueStep(5)
 	s:SetObeyStepOnDrag(true)
 	s:SetScript("OnValueChanged", function(_, value)
 		value = math.floor(value / 5 + 0.5) * 5
-		MultiCraftCooldownsDB.opt.alpha = value / 100
-		fs:SetText(L.oAlpha:format(value))
-		ns.ApplyAlpha()
+		MultiCraftCooldownsDB.opt[key] = value / 100
+		fs:SetText(L[label]:format(value))
+		apply()
 	end)
-	parent.alphaSlider = s
 	refreshers[#refreshers + 1] = function()
-		local value = math.floor(MultiCraftCooldownsDB.opt.alpha * 100 + 0.5)
-		fs:SetText(L.oAlpha:format(value))
+		local value = math.floor(MultiCraftCooldownsDB.opt[key] * 100 + 0.5)
+		fs:SetText(L[label]:format(value))
 		s:SetValue(value)
 	end
+	return s
 end
 
 local function buildGeneral()
@@ -98,7 +99,8 @@ local function buildGeneral()
 		return L.oAutoHide:format(v == 0 and L.never or L.afterSec:format(v))
 	end)
 	cycle(p, -326, "lang", { "auto", "de", "en" }, function(v) return L.oLang:format(v) end)
-	alphaSlider(p, -364)
+	p.alphaSlider = percentSlider(p, -364, "alpha", 20, 100, "oAlpha", function() ns.ApplyAlpha() end)
+	p.scaleSlider = percentSlider(p, -410, "scale", 60, 150, "oScale", function() ns.ApplyScale() end)
 	ns.generalOptions = p
 	p:SetScript("OnShow", refresh)
 	return p
