@@ -28,6 +28,7 @@ local function window(name, width, height)
 	f.title:SetPoint("TOPLEFT", 12, -10)
 	local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", -2, -2)
+	f.close = close
 	f:Hide()
 	tinsert(UISpecialFrames, name)
 
@@ -78,13 +79,41 @@ local function rowTooltip(row)
 	GameTooltip:Show()
 end
 
-local overlay
+local overlay, logoutOverlay
 
 function ns.HideOverlay()
-	if overlay and not InCombatLockdown() then
+	if InCombatLockdown() then return end
+	if logoutOverlay then logoutOverlay:Hide() end
+	if overlay then
 		overlay:Hide()
 		GameTooltip:Hide()
 	end
+end
+
+-- Logout() is protected, so the click has to go through a secure button. As with the
+-- craft button it only lies on top of the visible button and is not anchored to it.
+local function placeLogout(anchor)
+	if InCombatLockdown() then return end
+	if not logoutOverlay then
+		logoutOverlay = CreateFrame("Button", "MultiCraftCooldownsLogoutButton", UIParent, "SecureActionButtonTemplate")
+		logoutOverlay:SetFrameStrata("DIALOG")
+		logoutOverlay:RegisterForClicks("LeftButtonUp")
+		logoutOverlay:SetAttribute("useOnKeyDown", false)
+		logoutOverlay:SetAttribute("type1", "macro")
+		logoutOverlay:SetAttribute("macrotext1", "/logout")
+		logoutOverlay:SetHighlightTexture("Interface\\Buttons\\UI-Panel-Button-Highlight", "ADD")
+		logoutOverlay:GetHighlightTexture():SetTexCoord(0, 0.625, 0, 0.6875)
+		logoutOverlay:SetScript("OnLeave", function(self)
+			if not InCombatLockdown() then self:Hide() end
+		end)
+	end
+	local scale = anchor:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	local left, bottom = anchor:GetLeft(), anchor:GetBottom()
+	if not left or not bottom then return end
+	logoutOverlay:ClearAllPoints()
+	logoutOverlay:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", left * scale, bottom * scale)
+	logoutOverlay:SetSize(anchor:GetWidth() * scale, anchor:GetHeight() * scale)
+	logoutOverlay:Show()
 end
 
 -- One secure button for all rows, placed over the hovered row. It is not anchored to the
@@ -218,6 +247,8 @@ local function fill(f, list)
 
 	local width = math.max(f.minWidth, 22 + charWidth + 10 + nameWidth + (profitWidth > 0 and profitWidth + 8 or 0) + 70 + 42)
 	if #list == 0 then width = math.max(width, math.ceil(f.empty:GetStringWidth()) + 60) end
+	-- the title must not run into the logout button
+	if f.logoutButton then width = math.max(width, math.ceil(f.title:GetStringWidth()) + 140) end
 	local content = math.max(#list * ROW, #list == 0 and 40 or 1)
 	local maxHeight = math.floor(UIParent:GetHeight() * 0.75)
 	local height = math.min(content + 78, maxHeight)
@@ -259,6 +290,9 @@ local function buildMain()
 	main.sortButton:SetPoint("BOTTOMLEFT", 10, 10)
 	local o = button(main, 100, L.options, function() ns.OpenOptions() end)
 	o:SetPoint("BOTTOMRIGHT", -10, 10)
+	main.logoutButton = button(main, 90, L.logout)
+	main.logoutButton:SetPoint("RIGHT", main.close, "LEFT", -2, 0)
+	main.logoutButton:SetScript("OnEnter", placeLogout)
 end
 
 local function summary()
@@ -338,6 +372,7 @@ end
 function ns.HideForCombat()
 	-- still allowed here: the lockdown starts after this event
 	if overlay then overlay:Hide() end
+	if logoutOverlay then logoutOverlay:Hide() end
 	ns.hidingForCombat = true
 	-- only windows the addon opened on its own; a manually opened overview stays
 	if alert and alert:IsShown() then hidden[alert] = true alert:Hide() end
